@@ -288,6 +288,7 @@ function renderSegTabla(area) {
           <option value="pendiente" ${r.estado==='pendiente'?'selected':''}>Pendiente</option>
           <option value="gestionado" ${r.estado==='gestionado'?'selected':''}>Gestionado</option>
           <option value="nueva-muestra">Nueva muestra</option>
+          <option value="anulado">Anulado</option>
           <option value="validado" ${r.estado==='validado'?'selected':''}>Validado</option>
         </select>
       </td>
@@ -313,7 +314,7 @@ async function cambiarEstadoSeguimiento(id, area, estado) {
   if (row) { row.estado = estado; row.gestionado_por = currentUser; }
   if (!SEG_ACTIVOS.includes(estado)) segRows[area] = segRows[area].filter(r => r.id !== id);
   renderSegTabla(area);
-  toast(estado === 'nueva-muestra' ? 'Marcada como nueva muestra: sale de la lista' : estado === 'validado' ? 'Marcada como validada: sale de la lista' : `Estado actualizado a ${estado}`, 'ok');
+  toast(estado === 'nueva-muestra' ? 'Marcada como nueva muestra: sale de la lista' : estado === 'anulado' ? 'Marcada como anulada: sale de la lista' : estado === 'validado' ? 'Marcada como validada: sale de la lista' : `Estado actualizado a ${estado}`, 'ok');
 }
 
 async function eliminarSeguimiento(id, area) {
@@ -379,7 +380,7 @@ async function procesarSeguimientoPendientes(event, area) {
 
       for (const m of muestrasUnicas) {
         const nro = m.nro;
-        if (['gestionado', 'validado', 'nueva-muestra'].includes(existentesMap[nro])) { ignorados++; continue; }
+        if (['gestionado', 'validado', 'nueva-muestra', 'anulado'].includes(existentesMap[nro])) { ignorados++; continue; }
         if (existentesMap[nro] === 'pendiente') { yaExisten++; continue; }
 
         const enGestor = allMuestras.find(x => x.nro_muestra === nro || x.od_id === m.od_id);
@@ -387,7 +388,7 @@ async function procesarSeguimientoPendientes(event, area) {
         if (!enGestor) {
           const {data: val} = await sb.from('validaciones').select('od_id').eq('od_id', m.od_id||'').limit(1);
           tipo = (val && val.length) ? 'validado_sin_ingreso' : 'fantasma';
-        } else if (enGestor.estado === 'validado' || enGestor.estado === 'nueva-muestra') { ignorados++; continue; }
+        } else if (['validado', 'nueva-muestra', 'anulado'].includes(enGestor.estado)) { ignorados++; continue; }
 
         await sb.from('seguimiento_manuales').insert({
           nro_muestra: nro,
@@ -446,6 +447,14 @@ async function cruzarNuevasMuestrasSeg(area) {
     await sb.from('seguimiento_manuales').update({ estado: 'nueva-muestra' }).in('id', aNM.slice(i, i + 100).map(r => r.id));
   }
   aNM.forEach(r => { r.estado = 'nueva-muestra'; });
+  // Las que en el gestor ya quedaron anuladas también salen solas
+  // (por OD_ID si lo tiene: un tubo puede tener otra prueba que sigue activa)
+  const pruebaDe = r => r.od_id ? (allMuestras.find(x => x.od_id === r.od_id) || [...segExtra.values()].find(x => x.od_id === r.od_id)) : muestraSeg(r.nro_muestra);
+  const aAnu = activos.filter(r => r.estado !== 'nueva-muestra' && pruebaDe(r)?.estado === 'anulado');
+  for (let i = 0; i < aAnu.length; i += 100) {
+    await sb.from('seguimiento_manuales').update({ estado: 'anulado' }).in('id', aAnu.slice(i, i + 100).map(r => r.id));
+  }
+  aAnu.forEach(r => { r.estado = 'anulado'; });
 }
 
 // Oportunidad (días hábiles) de cada prueba según CONFIG_PRUEBA, contada desde la
