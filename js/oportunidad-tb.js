@@ -1,43 +1,41 @@
 // ============================================================
-// TUBERCULOSIS — OPORTUNIDAD (meta 48 h, Resolución 227 de 2020)
+// TUBERCULOSIS — OPORTUNIDAD SEGÚN EL PORTAFOLIO
 // ============================================================
-// Las pruebas moleculares de TB deben tener un tiempo de respuesta al clínico de
-// máximo 48 horas (horas corridas: fines de semana y festivos cuentan). Aquí se
-// mide desde la recepción en el laboratorio hasta hoy para las que siguen sin
-// validar, con alerta a las 36 h para alcanzar a montarlas a tiempo.
-// Todo sale de allMuestras (ya está en memoria); solo el cumplimiento de los
-// últimos 30 días hace una consulta pequeña (dos columnas, ~70 filas) cada 10 min.
+// Portafolio: días de proceso lunes, miércoles y viernes; tiempo de informe 1 día
+// hábil a partir del día de proceso. El sábado, el domingo y los festivos no son
+// días hábiles. Es la misma regla de oportunidad del resto de pruebas
+// (oportunidadMuestra, con CONFIG_PRUEBA.TB = {montajeDow:[1,3,5], limite:1}):
+//   día de proceso = primer L/Mi/V desde la recepción (ese mismo día si es L/Mi/V)
+//   vence          = 1 día hábil después del día de proceso
+// Todo sale de allMuestras (en memoria); solo el cumplimiento de los últimos
+// 30 días hace una consulta pequeña (dos columnas) cada 10 minutos.
 // ============================================================
 const TB_COD = '1001662';
-const TB_META_H = 48;
-const TB_ALERTA_H = 36;
 let tbOpFiltro = 'todas';
-let tbOpCumpl = null;          // {pct, n, en48, hora}
+let tbOpCumpl = null;
 let tbOpCumplCargado = 0;
 
-const tbHoras = iso => (Date.now() - Date.parse(iso)) / 3600e3;
 const esTB = m => m.estudio_codigo === TB_COD || nombreCorto(m.estudio_nombre, m.estudio_codigo) === 'TB';
+const tbHoras = iso => (Date.now() - Date.parse(iso)) / 3600e3;
+const fechaCortaTB = iso => new Date(iso + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
 
-// Muestras de TB recibidas que siguen esperando resultado
+// Muestras de TB recibidas que siguen esperando resultado, con su oportunidad
 function tbEnEspera() {
   return (allMuestras || [])
     .filter(m => esTB(m) && (m.estado === 'sin-validar' || m.estado === 'reproceso') && m.fecha_recepcion)
-    .map(m => ({ ...m, horas: tbHoras(m.fecha_recepcion) }))
-    .sort((a, b) => b.horas - a.horas);
+    .map(m => ({ ...m, horas: tbHoras(m.fecha_recepcion), op: oportunidadMuestra(m) }))
+    .sort((a, b) => (a.op?.quedan ?? 9) - (b.op?.quedan ?? 9) || b.horas - a.horas);
 }
 
-function tbSemaforo(h) {
-  if (h > TB_META_H) return 'crit';
-  if (h >= TB_ALERTA_H) return 'warn';
-  return 'ok';
-}
+// crit = vencida · warn = vence hoy · ok = todavía tiene tiempo
+const tbSemaforo = op => !op ? 'ok' : op.quedan < 0 ? 'crit' : op.quedan === 0 ? 'warn' : 'ok';
 
 function resumenOportunidadTB() {
   const espera = tbEnEspera();
   return {
     espera,
-    vencidas: espera.filter(m => m.horas > TB_META_H).length,
-    porVencer: espera.filter(m => m.horas >= TB_ALERTA_H && m.horas <= TB_META_H).length,
+    vencidas: espera.filter(m => tbSemaforo(m.op) === 'crit').length,
+    porVencer: espera.filter(m => tbSemaforo(m.op) === 'warn').length,   // vencen hoy
   };
 }
 
@@ -50,20 +48,22 @@ function actualizarBadgeTB() {
   b.style.display = n ? 'inline' : 'none';
   b.style.background = vencidas ? 'var(--red-bg)' : 'var(--yellow-bg)';
   b.style.color = vencidas ? 'var(--red)' : 'var(--yellow)';
-  b.title = `${vencidas} con más de 48 h · ${porVencer} entre 36 y 48 h`;
+  b.title = `${vencidas} vencida(s) · ${porVencer} vencen hoy`;
 }
 
+// Cumplimiento de los últimos 30 días: validadas a más tardar el día en que vencían
 async function cargarCumplimientoTB(force = false) {
   if (!force && tbOpCumpl && Date.now() - tbOpCumplCargado < 600000) return;
   const desde = new Date(Date.now() - 30 * 86400e3).toISOString();
   const { data, error } = await sb.from('v_muestras')
-    .select('fecha_recepcion,fecha_validacion')
+    .select('estudio_codigo,estudio_nombre,fecha_recepcion,fecha_validacion')
     .eq('estudio_codigo', TB_COD).eq('estado', 'validado')
     .gte('fecha_validacion', desde);
   if (error) { console.error('Cumplimiento TB:', error); return; }
-  const filas = (data || []).filter(r => r.fecha_recepcion && r.fecha_validacion && Date.parse(r.fecha_validacion) > Date.parse(r.fecha_recepcion));
-  const en48 = filas.filter(r => (Date.parse(r.fecha_validacion) - Date.parse(r.fecha_recepcion)) / 3600e3 <= TB_META_H).length;
-  tbOpCumpl = { n: filas.length, en48, pct: filas.length ? Math.round(100 * en48 / filas.length) : null };
+  const diaCO = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ_CO });
+  const filas = (data || []).filter(r => r.fecha_recepcion && r.fecha_validacion);
+  const aTiempo = filas.filter(r => { const op = oportunidadMuestra(r); return op && diaCO(r.fecha_validacion) <= op.vence; }).length;
+  tbOpCumpl = { n: filas.length, aTiempo, pct: filas.length ? Math.round(100 * aTiempo / filas.length) : null };
   tbOpCumplCargado = Date.now();
 }
 
@@ -74,7 +74,12 @@ function chipTBOp(el, val) {
   renderOportunidadTB();
 }
 
-const tbFmtH = h => h < 1 ? '<1 h' : (h < 100 ? Math.floor(h) + ' h' : Math.floor(h / 24) + ' d');
+function textoOpTB(op) {
+  if (!op) return '—';
+  if (op.quedan < 0) return `Vencida hace ${-op.quedan} d háb.`;
+  if (op.quedan === 0) return 'Vence hoy';
+  return `Quedan ${op.quedan} d háb.`;
+}
 
 function renderOportunidadTB() {
   const cont = document.getElementById('tb-op-tabla');
@@ -82,40 +87,40 @@ function renderOportunidadTB() {
   const { espera, vencidas, porVencer } = resumenOportunidadTB();
   const kpi = (lbl, val, color, sub) => `<div class="mc"><div class="mc-label">${lbl}</div><div class="mc-value" style="color:${color}">${val}</div>${sub ? `<div class="mc-sub">${sub}</div>` : ''}</div>`;
   const c = tbOpCumpl;
-  const colorCumpl = !c || c.pct === null ? 'var(--text2)' : c.pct >= 90 ? 'var(--green)' : c.pct >= 70 ? 'var(--yellow)' : 'var(--red)';
+  const colorCumpl = !c || c.pct === null ? 'var(--text2)' : c.pct >= 90 ? 'var(--green)' : c.pct >= 85 ? 'var(--yellow)' : 'var(--red)';
   document.getElementById('tb-op-kpis').innerHTML =
     kpi('Esperando resultado', espera.length, 'var(--text)', 'recibidas, sin validar') +
-    kpi('Por vencer', porVencer, porVencer ? 'var(--yellow)' : 'var(--text)', `entre ${TB_ALERTA_H} y ${TB_META_H} h desde recepción`) +
-    kpi('Vencidas', vencidas, vencidas ? 'var(--red)' : 'var(--text)', `más de ${TB_META_H} h desde recepción`) +
-    kpi('Cumplimiento 30 días', c && c.pct !== null ? c.pct + ' %' : '—', colorCumpl, c ? `${c.en48} de ${c.n} validadas en ≤${TB_META_H} h` : 'calculando…');
+    kpi('Vencen hoy', porVencer, porVencer ? 'var(--yellow)' : 'var(--text)', 'hay que validarlas hoy') +
+    kpi('Vencidas', vencidas, vencidas ? 'var(--red)' : 'var(--text)', 'pasaron el día límite del portafolio') +
+    kpi('Cumplimiento 30 días', c && c.pct !== null ? c.pct + ' %' : '—', colorCumpl, c ? `${c.aTiempo} de ${c.n} validadas a tiempo` : 'calculando…');
 
   let filas = espera;
-  if (tbOpFiltro === 'alerta') filas = espera.filter(m => m.horas >= TB_ALERTA_H);
+  if (tbOpFiltro === 'alerta') filas = espera.filter(m => tbSemaforo(m.op) !== 'ok');
   document.getElementById('tb-op-resumen').textContent = espera.length ? `${filas.length} de ${espera.length}` : '';
 
   const col = { ok: 'var(--green)', warn: 'var(--yellow)', crit: 'var(--red)' };
   const bg = { ok: 'var(--green-bg)', warn: 'var(--yellow-bg)', crit: 'var(--red-bg)' };
   cont.innerHTML = filas.length ? filas.map(m => {
-    const s = tbSemaforo(m.horas);
-    const vence = new Date(Date.parse(m.fecha_recepcion) + TB_META_H * 3600e3);
+    const s = tbSemaforo(m.op);
     const enCorr = typeof enCorridaTBGlobal !== 'undefined' ? enCorridaTBGlobal.get(m.nro_muestra) : null;
-    const pct = Math.min(100, m.horas / TB_META_H * 100);
+    const pct = m.op ? Math.min(100, Math.max(6, (m.op.usados + 1) / (m.op.limite + 1) * 100)) : 0;
     return `<tr${s === 'crit' ? ' style="background:#FDF6F6"' : ''}>
       <td class="mono" style="font-size:11px">${m.nro_muestra}</td>
       <td style="font-size:11.5px">${m.paciente || '—'}</td>
       <td style="font-size:11px;color:var(--text2)">${m.sede || '—'}</td>
       <td style="font-size:11px">${fmt(m.fecha_recepcion)} ${fmtHora(m.fecha_recepcion)}</td>
-      <td style="min-width:120px">
-        <div style="display:flex;align-items:center;gap:6px">
-          <span style="font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;background:${bg[s]};color:${col[s]}">${tbFmtH(m.horas)}</span>
-          <div style="flex:1;height:5px;border-radius:3px;background:var(--bg3);overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:${col[s]}"></i></div>
+      <td style="font-size:11px">${m.op ? fechaCortaTB(m.op.montaje) : '—'}</td>
+      <td style="min-width:150px">
+        <div class="gv-op">
+          <span class="gv-op-txt" style="color:${col[s]}">${textoOpTB(m.op)}</span>
+          <div class="gv-op-bar"><i style="width:${pct}%;background:${col[s]}"></i></div>
+          <span class="gv-sub">vence ${m.op ? fechaCortaTB(m.op.vence) : '—'}</span>
         </div>
       </td>
-      <td style="font-size:11px;color:${s === 'crit' ? 'var(--red)' : 'var(--text2)'}">${s === 'crit' ? 'Venció ' : ''}${fmt(vence.toISOString())} ${fmtHora(vence.toISOString())}</td>
       <td style="font-size:11px">${enCorr ? `<span class="mono">${enCorr.nombre || 'Sí'}</span>` : '<span style="color:var(--text3)">Sin montar</span>'}</td>
       <td>${pill(m.estado)}</td>
     </tr>`;
-  }).join('') : `<tr><td colspan="8" class="empty-state">${tbOpFiltro === 'alerta' ? 'Ninguna muestra pasa de ' + TB_ALERTA_H + ' h' : 'No hay muestras de TB esperando resultado'}</td></tr>`;
+  }).join('') : `<tr><td colspan="8" class="empty-state">${tbOpFiltro === 'alerta' ? 'Nada vence hoy ni está vencido 🎉' : 'No hay muestras de TB esperando resultado'}</td></tr>`;
   actualizarBadgeTB();
 }
 
@@ -129,7 +134,7 @@ async function initOportunidadTB() {
   renderOportunidadTB();
 }
 
-// Cada minuto: las horas avanzan aunque no cambien los datos (sin consultas)
+// Cada minuto se repinta (cambia el día a medianoche); sin consultas
 setInterval(() => {
   if (!currentUser) return;
   actualizarBadgeTB();

@@ -28,9 +28,9 @@ async function renderUrgentes(el) {
   // Manuales sin resultado
   const man = M.filter(m => manuales.has(corto(m)) && ['pendiente', 'sin-validar'].includes(m.estado));
   const manVenc = man.filter(m => (op(m) ?? 99) < 0), manPorVencer = man.filter(m => [0, 1].includes(op(m)));
-  // TB (meta 48 h)
+  // TB (portafolio: día de proceso + 1 día hábil)
   const tb = typeof resumenOportunidadTB === 'function' ? resumenOportunidadTB() : { espera: [], vencidas: 0, porVencer: 0 };
-  const tbAlerta = tb.espera.filter(m => m.horas >= 36);
+  const tbAlerta = tb.espera.filter(m => m.op && m.op.quedan <= 0);
   // Sin ingreso y hematología
   const {count: sinIng} = await sb.from('recepciones').select('id', { count: 'exact', head: true }).eq('sin_ingreso', true);
   const rescate = typeof muestrasRescateHemato === 'function' ? tubos(muestrasRescateHemato().filter(m => !m.gestionada)) : 0;
@@ -47,15 +47,15 @@ async function renderUrgentes(el) {
   };
   const cods = arr => arr.slice(0, 4).map(m => `<span class="mono">${m.nro_muestra}</span>`).join(', ') + (arr.length > 4 ? '…' : '');
   el.innerHTML =
-    fila('ti-lungs', `TB: ${tb.vencidas} vencida${tb.vencidas !== 1 ? 's' : ''} · ${tb.porVencer} por vencer`, tb.vencidas, tb.porVencer,
-      tbAlerta.length ? 'Más de 36 h desde la recepción: ' + cods(tbAlerta) : 'Ninguna pasa de 36 h', 'tuberculosis') +
+    fila('ti-lungs', `TB: ${tb.vencidas} vencida${tb.vencidas !== 1 ? 's' : ''} · ${tb.porVencer} vencen hoy`, tb.vencidas, tb.porVencer,
+      tbAlerta.length ? 'Vencen hoy o vencidas: ' + cods(tbAlerta) : 'Ninguna vence hoy', 'tuberculosis') +
     fila('ti-package', `Por recibir: ${tubos(recVenc)} tubo${tubos(recVenc) !== 1 ? 's' : ''} fuera de oportunidad · ${tubos(recPorVencer)} vencen hoy o mañana`, recVenc.length, recPorVencer.length,
       recVenc.length ? 'Ingresadas y sin llegar: ' + cods(recVenc) : `${tubos(porRecibir)} tubos pendientes por recibir en total`, 'pendientes') +
     fila('ti-flask-2', `Manuales: ${manVenc.length} fuera de oportunidad · ${manPorVencer.length} vencen hoy o mañana`, manVenc.length, manPorVencer.length,
       manVenc.length ? cods(manVenc) : `${man.length} pruebas manuales sin resultado`, 'revision-manuales') +
     fila('ti-alert-circle', `Sin ingreso: ${sinIng || 0}`, 0, sinIng || 0, sinIng ? 'Tubos escaneados que todavía no tienen ingreso' : 'Todo lo escaneado tiene ingreso', 'sin-ingreso') +
     fila('ti-droplet', `Por rescatar de hematología: ${rescate}`, 0, rescate, rescate ? 'Tubos con hemograma que hay que pedir a hematología' : 'Nada por rescatar', 'hematologia') +
-    '<div style="font-size:10.5px;color:var(--text3);margin-top:4px">Oportunidad en días hábiles según cada prueba; TB en horas (meta 48 h).</div>';
+    '<div style="font-size:10.5px;color:var(--text3);margin-top:4px">Oportunidad en días hábiles desde el día de montaje o proceso de cada prueba (TB según el portafolio).</div>';
 }
 
 function cerrarResumenDiario() {
