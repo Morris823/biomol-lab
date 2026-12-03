@@ -43,7 +43,7 @@
     // Pruebas manuales
     const manuales = typeof PRUEBAS_MANUALES_SANGRE !== 'undefined' ? PRUEBAS_MANUALES_SANGRE : new Set(['HLA B27', 'HLA B57']);
     const manSinVal = M.filter(m => manuales.has(corto(m)) && m.estado === 'sin-validar').length;
-    // TB: misma regla del indicador de oportunidad (36 h alerta, 48 h vencida)
+    // TB: misma regla del indicador de oportunidad (portafolio: día de proceso + 1 día hábil)
     const tb = typeof resumenOportunidadTB === 'function' ? resumenOportunidadTB() : { espera: [], vencidas: 0, porVencer: 0 };
     // Validación y neveras
     const sinVal = M.filter(m => m.estado === 'sin-validar').length;
@@ -56,9 +56,9 @@
         metrics: [['Reprocesos activos', miles(repAct)], ['VPH sin validar', miles(vphSV)], ['VIH sin validar', miles(vihSV)]] },
       amplificacion: { name: 'Manuales (m2000) y Genotipo', pin: ultMat ? miles(posUlt) : '—', cap: ultMat ? 'en la última matrícula' : 'sin matrículas', st: 'ok',
         metrics: [['Última matrícula', ultMat ? `${ultMat.mat_id} · ${fechaCorta(ultMat.created_at)}` : '—'], ['Muestras montadas', ultMat ? miles(posUlt) : '—'], ['Manuales sin validar', miles(manSinVal)]] },
-      tb: { pin: miles(tb.vencidas || tb.porVencer || tb.espera.length), cap: tb.vencidas ? 'con más de 48 h' : tb.porVencer ? 'por vencer (36 h+)' : 'esperando resultado',
+      tb: { pin: miles(tb.vencidas || tb.porVencer || tb.espera.length), cap: tb.vencidas ? 'vencidas' : tb.porVencer ? 'vencen hoy' : 'esperando resultado',
         st: tb.vencidas ? 'crit' : tb.porVencer ? 'warn' : 'ok',
-        metrics: [['Esperando resultado', miles(tb.espera.length)], ['Por vencer (36–48 h)', miles(tb.porVencer)], ['Vencidas (más de 48 h)', miles(tb.vencidas)], ['Última corrida', ultTB ? fechaCorta(ultTB.created_at) : '—']] },
+        metrics: [['Esperando resultado', miles(tb.espera.length)], ['Vencen hoy', miles(tb.porVencer)], ['Vencidas', miles(tb.vencidas)], ['Última corrida', ultTB ? fechaCorta(ultTB.created_at) : '—']] },
       validacion: { pin: miles(sinVal), cap: 'sin validar', st: 'info',
         metrics: [['Sin validar', miles(sinVal)], ['Validadas hoy', miles(valHoy)]] },
       descarte: { name: 'Neveras, remisiones y descarte', pin: miles(remitidas.length), cap: 'en laboratorio externo', st: 'ok',

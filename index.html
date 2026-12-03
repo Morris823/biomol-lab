@@ -733,23 +733,23 @@
 
         <!-- TUBERCULOSIS -->
         <div class="page" id="page-tuberculosis">
-          <!-- Oportunidad TB: meta 48 h desde recepción (Res. 227 de 2020) -->
+          <!-- Oportunidad TB según el portafolio: día de proceso (L-Mi-V) + 1 día hábil -->
           <div class="panel" id="tb-op-panel" style="margin-bottom:14px">
             <div class="panel-header">
-              <span class="panel-title"><i class="ti ti-clock-hour-4"></i> Oportunidad — meta 48 h desde la recepción</span>
+              <span class="panel-title"><i class="ti ti-clock-hour-4"></i> Oportunidad — portafolio: día de proceso + 1 día hábil</span>
               <span style="font-size:11px;color:var(--text3)" id="tb-op-resumen"></span>
               <div class="chips" id="tb-op-chips" style="margin-left:auto">
                 <span class="chip active" onclick="chipTBOp(this,'todas')">Todas</span>
-                <span class="chip" onclick="chipTBOp(this,'alerta')">36 h o más</span>
+                <span class="chip" onclick="chipTBOp(this,'alerta')">Vencen hoy o vencidas</span>
               </div>
             </div>
             <div id="tb-op-kpis" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 14px"></div>
             <div style="max-height:280px;overflow:auto;border-top:0.5px solid var(--border)">
-              <table><thead><tr><th>Código</th><th>Paciente</th><th>Sede</th><th>Recibida</th><th>Horas</th><th>Vence (48 h)</th><th>Corrida</th><th>Estado</th></tr></thead>
+              <table><thead><tr><th>Código</th><th>Paciente</th><th>Sede</th><th>Recibida</th><th>Día de proceso</th><th>Oportunidad</th><th>Corrida</th><th>Estado</th></tr></thead>
               <tbody id="tb-op-tabla"><tr><td colspan="8" class="empty-state">Cargando...</td></tr></tbody></table>
             </div>
             <div style="padding:8px 14px;font-size:10.5px;color:var(--text3);border-top:0.5px solid var(--border)">
-              Horas corridas (los fines de semana y festivos cuentan). <span style="color:var(--yellow)">●</span> desde 36 h hay que montarla ya · <span style="color:var(--red)">●</span> más de 48 h incumple la Resolución 227 de 2020.
+              Según el portafolio: días de proceso lunes, miércoles y viernes; informe a 1 día hábil del día de proceso (el sábado, el domingo y los festivos no cuentan). <span style="color:var(--yellow)">●</span> vence hoy: hay que validarla hoy · <span style="color:var(--red)">●</span> vencida.
             </div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start">
