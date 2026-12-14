@@ -42,14 +42,14 @@ async function processIngresosFile(file) {
   const nrosHemo = nrosConHemograma(rows);
 
   // ---- Filtro: muestras que NO son del área y llegan por error de LabCore ----
-  // Se excluyen VIH y ciertos VPH cuando vienen de sedes de OTRA regional.
-  // IMPORTANTE: 1000107 (PAPILOMAVIRUS POR PCR) NUNCA se excluye — por ese código
-  // llegan las de BASE LÍQUIDA de otras regionales que SÍ se procesan aquí, y no
-  // se pueden distinguir por datos (solo por el envase físico).
+  // Se excluyen VIH y VPH cuando vienen de sedes de OTRA regional.
+  // IMPORTANTE: 1011771 (TAMIZAJE ADN-PVH + CITOLOGÍA VAGINAL) NUNCA se excluye: es
+  // el código de las BASES LÍQUIDAS de otras regionales, que SÍ se procesan aquí
+  // (confirmado por Mateo, 14-dic-2026).
   // Genotipificación de VIH (1001882) tampoco se toca: sí pertenece al área.
   const CODIGOS_EXCLUIR_OTRA_REGIONAL = new Set([
     '1000165', // VIH carga viral
-    '1011771', // TAMIZAJE ADN-PVH POR PCR + CITOLOGIA VAGINAL
+    '1000107', // PAPILOMAVIRUS (PVH) POR PCR
     '1009395', // TAMIZAJE ADN-PVH POR PCR + CCU LÍQUIDA
     '1002198', // VPH
   ]);
