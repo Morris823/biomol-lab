@@ -12,7 +12,7 @@
   --red:#A32D2D; --red-bg:#FCEBEB;
   --purple:#3C3489; --purple-bg:#EEEDFE;
   --teal:#0F6E56; --teal-bg:#E1F5EE;
-  --scene:#F2F1EC; --floor:#E9E7E0; --wall:#DDDAD1; --wall2:#D1CEC4;
+  --scene:#EAF2F5; --floor:#E9E7E0; --wall:#E7DCC8; --wall2:#DACDB5;
   --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --mono:'JetBrains Mono','Fira Code',ui-monospace,monospace;
   --radius:8px; --radius-lg:12px;
@@ -274,7 +274,7 @@ B(11.1, 12.7, 0, .7, .7, .85, '#D9A53A', { bin: true });
 /* ---------- Personas (datos de ejemplo) ---------- */
 // match: palabras que deben estar en el nombre del usuario del gestor para reconocerlo
 const PEOPLE = [
-  { name: 'Gloria', full: 'Gloria Ramírez', match: ['gloria'], role: 'Auxiliar', color: '#0F6E56', coat: '#3FA58A', hair: '#3B2A20', style: 'bun', skin: '#E8B996',
+  { name: 'Gloria', full: 'Gloria Ramírez', match: ['gloria'], role: 'Auxiliar', color: '#0F6E56', coat: '#3FA58A', hair: '#3B2A20', style: 'pony', tie: '#E5484D', fem: true, skin: '#E8B996',
     plan: [
       { to: [14.35, 9.9], wait: 6, face: [14.35, 8.6], act: 'scan', label: 'Escaneando muestras' },
       { to: [15.9, 9.9], wait: 5, face: [15.6, 8.6], act: 'scan', label: 'Escaneando muestras' },
@@ -283,14 +283,14 @@ const PEOPLE = [
       { to: [12.6, 7.2], wait: 3, face: [14, 8.6], via: [[12.6, 10.5]], label: 'Huyéndole a Orioncito' },
       { to: [15.2, 10.6], wait: 4, face: [15.2, 8.6], via: [[12.6, 10.5]], act: 'scan', label: 'Escaneando muestras' },
     ] },
-  { name: 'Laura P.', full: 'Laura Pertuz', match: ['laura', 'pertuz'], role: 'Auxiliar', color: '#B4452A', coat: '#3FA58A', hair: '#C2412B', style: 'long', skin: '#F0C9A8',
+  { name: 'Laura P.', full: 'Laura Pertuz', match: ['laura', 'pertuz'], role: 'Auxiliar', color: '#B4452A', coat: '#3FA58A', hair: '#C2412B', style: 'long', fem: true, skin: '#F0C9A8',
     plan: [
       { to: [13.9, 10.9], wait: 4, face: [13.6, 12.9], label: 'Sacando muestras de las cajas' },
       { to: [6.4, 2.6], wait: 5, face: [5.2, 2.6], carry: true, via: [[12.5, 10.5], [12.5, 5.2]], label: 'Entregando gradilla en extracción' },
       { to: [7.7, 3.3], wait: 3, face: [7.7, 1.5], label: 'Revisando el m2000rt' },
       { to: [13.9, 10.9], wait: 3, face: [13.6, 12.9], via: [[12.5, 5.2], [12.5, 10.5]], label: 'Volviendo a recepción' },
     ] },
-  { name: 'Laura A.', full: 'Laura Álvarez', match: ['laura', 'alvarez'], role: 'Bacterióloga', color: '#A8811F', coat: '#F7F8FA', hair: '#E7C66A', style: 'long', skin: '#F1CDB0',
+  { name: 'Laura A.', full: 'Laura Álvarez', match: ['laura', 'alvarez'], role: 'Bacterióloga', color: '#A8811F', coat: '#F7F8FA', hair: '#E7C66A', style: 'long', fem: true, skin: '#F1CDB0',
     plan: [
       { to: [2.47, 12.1], wait: 12, face: [1, 12.1], sit: true, act: 'type', label: 'Validando carga viral de VIH' },
       { to: [14.8, 3.8], wait: 6, face: [14.8, 1.8], via: [[4.0, 10.0], [4.0, 5.2], [14.8, 5.2]], label: 'Revisando la corrida de TB' },
@@ -308,13 +308,13 @@ const PEOPLE = [
       { to: [11.0, 3.0], wait: 5, face: [11.6, 1.2], label: 'Analizando curvas en el m2000' },
       { to: [7.4, 3.4], wait: 4, face: [7.4, 1.6], label: 'Cargando el m2000' },
     ] },
-  { name: 'Samanta', full: 'Samanta', match: ['samanta'], role: 'Bacterióloga', color: '#3C3489', coat: '#F7F8FA', hair: '#1E1A18', style: 'pony', skin: '#C98F6B',
+  { name: 'Samanta', full: 'Samanta', match: ['samanta'], role: 'Bacterióloga', color: '#3C3489', coat: '#F7F8FA', hair: '#1E1A18', style: 'pony', fem: true, skin: '#C98F6B',
     plan: [
       { to: [1.2, 3.1], wait: 7, face: [1.2, 1.8], act: 'led', label: 'Cargando el Alinity m' },
       { to: [2.2, 4.9], wait: 4, face: [2.2, 2.2], label: 'Revisando resultados del Alinity m' },
       { to: [5.1, 4.5], wait: 5, face: [5.1, 3.2], label: 'Revisando reprocesos' },
     ] },
-  { name: 'Ángela L.', full: 'Ángela López', match: ['angela', 'lopez'], role: 'Bacterióloga', color: '#0F766E', coat: '#F7F8FA', hair: '#6B3E26', style: 'long', skin: '#E8B996',
+  { name: 'Ángela L.', full: 'Ángela López', match: ['angela', 'lopez'], role: 'Bacterióloga', color: '#0F766E', coat: '#F7F8FA', hair: '#6B3E26', style: 'long', fem: true, skin: '#E8B996',
     plan: [
       { to: [4.0, 4.4], wait: 6, face: [5.0, 3.2], label: 'Preparando muestras para el Alinity m' },
       { to: [2.0, 3.2], wait: 5, face: [2.0, 1.8], act: 'led', label: 'Cargando racks en el Alinity m' },
@@ -344,13 +344,13 @@ const PEOPLE = [
       { to: [3.2, 10.0], wait: 3, face: [5.3, 13.0], label: 'Estirando las piernas' },
       { to: [2.47, 8.5], wait: 10, face: [1, 8.5], sit: true, act: 'type', label: 'Importando validados' },
     ] },
-  { name: 'Ángela A.', full: 'Ángela Arévalo', match: ['angela', 'arevalo'], role: 'Bacterióloga', color: '#C2410C', coat: '#F7F8FA', hair: '#1E1A18', style: 'bun', skin: '#D9A07C',
+  { name: 'Ángela A.', full: 'Ángela Arévalo', match: ['angela', 'arevalo'], role: 'Bacterióloga', color: '#C2410C', coat: '#F7F8FA', hair: '#1E1A18', style: 'long', fem: true, skin: '#D9A07C',
     plan: [
       { to: [3.83, 7.95], wait: 13, face: [5.6, 7.95], sit: true, act: 'type', label: 'Validando pruebas manuales' },
       { to: [7.6, 8.1], wait: 4, face: [7.6, 7.0], via: [[3.6, 6.2], [6.4, 6.2]], label: 'Revisando la nevera' },
       { to: [3.83, 7.95], wait: 10, face: [5.6, 7.95], sit: true, act: 'type', via: [[6.4, 6.2], [3.6, 6.2]], label: 'Validando carga viral' },
     ] },
-  { name: 'Yadira', full: 'Yadira', match: ['yadira'], role: 'Bacterióloga', color: '#BE185D', coat: '#F7F8FA', hair: '#2B1B14', style: 'long', skin: '#D9A07C',
+  { name: 'Yadira', full: 'Yadira', match: ['yadira'], role: 'Bacterióloga', color: '#BE185D', coat: '#F7F8FA', hair: '#2B1B14', style: 'long', fem: true, skin: '#D9A07C',
     plan: [
       { to: [3.83, 10.4], wait: 13, face: [5.6, 10.4], sit: true, act: 'type', label: 'Validando carga viral de VHB' },
       { to: [9.6, 7.8], wait: 4, face: [8.4, 6.8], via: [[4.4, 12.6], [7.0, 12.6], [7.0, 8.2]], label: 'Buscando una muestra en la nevera' },
@@ -377,8 +377,8 @@ function configurarUsuario(nombre, rol) {
   const igual = AMBIENTE.find(p => esPersona(p, nombre));
   PEOPLE.length = 0; AMBIENTE.filter(p => p !== igual).forEach(p => PEOPLE.push(p));
   const aux = /aux/i.test(rol || '');
-  if (igual) Object.assign(ME, { color: igual.color, coat: igual.coat, hair: igual.hair, style: igual.style, skin: igual.skin, match: igual.match });
-  else Object.assign(ME, { color: '#B4236A', coat: aux ? '#3FA58A' : '#F7F8FA', hair: '#2A211C', style: 'short', skin: '#D9A07C', match: [] });
+  if (igual) Object.assign(ME, { color: igual.color, coat: igual.coat, hair: igual.hair, style: igual.style, tie: igual.tie, fem: igual.fem, skin: igual.skin, match: igual.match });
+  else Object.assign(ME, { color: '#B4236A', coat: aux ? '#3FA58A' : '#F7F8FA', hair: '#2A211C', style: 'short', tie: null, fem: false, skin: '#D9A07C', match: [] });
   ME.tag = 'Tú · ' + (igual ? igual.name : primero);
   ME.role = igual ? igual.role : (aux ? 'Auxiliar' : 'Bacteriólogo/a');
   reiniciarPug();
@@ -392,75 +392,153 @@ function ponerEn(id) {
 function arrive(p, s) { p.sit = !!s.sit; p.act = s.act || null; p.label = s.label; p.carry = false; setFacing(p, s.face[0] - p.i, s.face[1] - p.j); }
 function setFacing(p, di, dj) { const dx = (di - dj), dy = (di + dj); p.back = dy < -0.01; p.flip = dx >= 0 ? 1 : -1; }
 
-/* ---------- Orioncito, el pug de Gloria ----------
-   Sigue a Gloria por el mismo camino que ella recorre (migas de pan), así no
-   atraviesa muebles. Si Gloria es quien entra al gestor, persigue a "Tú". */
-const PUG = { name: 'Orioncito', role: 'Pug', isPug: true, i: 15.4, j: 11.2, trail: [], moving: false, sit: true, back: false, flip: 1, seed: 4.2, last: null, label: 'Persiguiendo a Gloria' };
-const PUG_LAG = 9;   // migas de distancia (~0,7 baldosas detrás)
-function objetivoPug() {
-  if (ME.match && ME.match.includes('gloria') && modo !== 'libre') return ME;
-  return PEOPLE.find(p => p.match.includes('gloria')) || null;
+/* ---------- Mascotas: Orioncito (pug de Gloria) y Axel (husky de Laura Álvarez) ----------
+   Cada una sigue a su dueña por el mismo camino que ella recorre (migas de pan), así no
+   atraviesa muebles. Si la dueña es quien entra al gestor, la mascota persigue a "Tú".
+   La primera vez del día que se abre la vista, los dos juegan un rato en el pasillo. */
+const PETS = [
+  { name: 'Orioncito', role: 'Pug', kind: 'pug', owner: 'gloria', ownerName: 'Gloria', isPug: true, i: 15.4, j: 11.2, trail: [], moving: false, sit: true, back: false, flip: 1, seed: 4.2, last: null, label: 'Persiguiendo a Gloria', color: '#9A6A3E', lag: 9, walk: 2.3 },
+  { name: 'Axel', role: 'Husky', kind: 'husky', owner: 'alvarez', ownerName: 'Laura', isPug: true, i: 3.2, j: 12.6, trail: [], moving: false, sit: true, back: false, flip: 1, seed: 7.7, last: null, label: 'Acompañando a Laura', color: '#5B6472', lag: 11, walk: 2.1 },
+];
+const PUG = PETS[0];
+// Juego de bienvenida: Axel y Orioncito se persiguen en círculos en el pasillo
+const JUEGO = { activo: false, t: 0, dur: 9, c: [9.0, 5.25] };
+function duenaDe(pet) {
+  if (ME.match && ME.match.includes(pet.owner) && modo !== 'libre') return ME;
+  return PEOPLE.find(p => p.match.includes(pet.owner)) || null;
 }
+const objetivoPug = () => duenaDe(PUG);
 function reiniciarPug() {
-  const g = objetivoPug(); PUG.trail = []; PUG.last = null;
-  if (g) { PUG.i = g.i + .7; PUG.j = g.j + .5; }
+  PETS.forEach(pet => { const g = duenaDe(pet); pet.trail = []; pet.last = null; if (g && !JUEGO.activo) { pet.i = g.i + .7; pet.j = g.j + .5; } });
 }
-function updatePug(dt) {
-  const g = objetivoPug(); if (!g) return;
-  const salto = PUG.last ? Math.hypot(g.i - PUG.last[0], g.j - PUG.last[1]) : 0;
-  if (salto > 1.5) { PUG.trail = []; PUG.i = g.i + .6; PUG.j = g.j + .5; }   // Gloria apareció en otro lado
-  PUG.last = [g.i, g.j];
-  const ult = PUG.trail[PUG.trail.length - 1];
-  if (!ult || Math.hypot(g.i - ult[0], g.j - ult[1]) > .08) PUG.trail.push([g.i, g.j]);
-  if (PUG.trail.length > 400) PUG.trail.splice(0, PUG.trail.length - 400);
-  if (PUG.trail.length > PUG_LAG) {
-    const [ti, tj] = PUG.trail[0], di = ti - PUG.i, dj = tj - PUG.j, dist = Math.hypot(di, dj);
-    const step = (PUG.trail.length > PUG_LAG + 12 ? 6.5 : 2.3) * dt;   // si se queda atrás, corre
-    PUG.moving = true; PUG.sit = false; setFacing(PUG, di, dj);
-    if (dist <= step) { PUG.i = ti; PUG.j = tj; PUG.trail.shift(); }
-    else { PUG.i += di / dist * step; PUG.j += dj / dist * step; }
-    PUG.label = 'Persiguiendo a ' + (g.isMe ? 'ti' : 'Gloria');
+function empezarJuego() {
+  if (reduce) return;
+  const hoy = new Date().toLocaleDateString('en-CA');
+  try { if (localStorage.getItem('perritosJugaron') === hoy) return; localStorage.setItem('perritosJugaron', hoy); } catch (e) {}
+  JUEGO.activo = true; JUEGO.t = 0;
+  PETS.forEach((pet, k) => { const a = k * Math.PI; pet.i = JUEGO.c[0] + Math.cos(a) * 1.1; pet.j = JUEGO.c[1] + Math.sin(a) * .45; pet.trail = []; });
+  setTimeout(() => toast('Axel y Orioncito están jugando 🐾'), 600);
+}
+function terminarJuego() {
+  JUEGO.activo = false;
+  // Cada uno vuelve con su dueña por el pasillo y la entrada de su zona
+  PETS.forEach(pet => {
+    const g = duenaDe(pet); if (!g) return;
+    const z = zoneAt(g.i, g.j), r = z && RUTAS[z.id];
+    pet.trail = r ? [[r[0][0], 5.2], ...r.slice(0, -1), [g.i, g.j]] : [[g.i, g.j]];
+    pet.last = [g.i, g.j]; pet.volviendo = true;
+  });
+}
+function updateJuego(dt) {
+  JUEGO.t += dt;
+  if (JUEGO.t >= JUEGO.dur) { terminarJuego(); return; }
+  const w = 2.4;   // vueltas por segundo (rad/s)
+  PETS.forEach((pet, k) => {
+    // Axel corre adelante, Orioncito lo persigue; a mitad de juego se cambian
+    const cambio = JUEGO.t > JUEGO.dur / 2 ? -1 : 1;
+    const a = cambio * JUEGO.t * w + k * (Math.PI * .8);
+    const ni = JUEGO.c[0] + Math.cos(a) * 1.1, nj = JUEGO.c[1] + Math.sin(a) * .45;
+    setFacing(pet, ni - pet.i, nj - pet.j); pet.i = ni; pet.j = nj;
+    const pausa = Math.sin(JUEGO.t * 1.3 + k) > .93;   // de vez en cuando se agachan a jugar
+    pet.moving = !pausa; pet.sit = false; pet.bow = pausa;
+    pet.label = k ? 'Jugando con Orioncito' : 'Jugando con Axel';
+  });
+}
+function updatePet(pet, dt) {
+  const g = duenaDe(pet); if (!g) return;
+  pet.bow = false;
+  const salto = pet.last ? Math.hypot(g.i - pet.last[0], g.j - pet.last[1]) : 0;
+  if (salto > 1.5) { pet.trail = []; pet.i = g.i + .6; pet.j = g.j + .5; pet.volviendo = false; }   // la dueña apareció en otro lado
+  pet.last = [g.i, g.j];
+  const ult = pet.trail[pet.trail.length - 1];
+  if (!ult || Math.hypot(g.i - ult[0], g.j - ult[1]) > .08) pet.trail.push([g.i, g.j]);
+  if (pet.trail.length > 400) pet.trail.splice(0, pet.trail.length - 400);
+  const quien = g.isMe ? 'ti' : pet.ownerName;
+  if (pet.trail.length > pet.lag || pet.volviendo) {
+    if (!pet.trail.length) { pet.volviendo = false; return; }
+    const [ti, tj] = pet.trail[0], di = ti - pet.i, dj = tj - pet.j, dist = Math.hypot(di, dj);
+    const step = (pet.volviendo || pet.trail.length > pet.lag + 12 ? 6.5 : pet.walk) * dt;   // si se queda atrás, corre
+    pet.moving = true; pet.sit = false; setFacing(pet, di, dj);
+    if (dist <= step) { pet.i = ti; pet.j = tj; pet.trail.shift(); if (pet.volviendo && pet.trail.length <= pet.lag) pet.volviendo = false; }
+    else { pet.i += di / dist * step; pet.j += dj / dist * step; }
+    pet.label = pet.volviendo ? 'Volviendo con ' + quien : (pet.kind === 'pug' ? 'Persiguiendo a ' : 'Acompañando a ') + quien;
   } else {
-    PUG.moving = false; PUG.sit = true; setFacing(PUG, g.i - PUG.i, g.j - PUG.j);
-    PUG.label = 'Sentado mirando a ' + (g.isMe ? 'ti' : 'Gloria');
+    pet.moving = false; pet.sit = true; setFacing(pet, g.i - pet.i, g.j - pet.j);
+    pet.label = 'Sentado mirando a ' + quien;
   }
 }
-function drawPug(d, t) {
-  const F = P(d.i, d.j, 0), x = F.x, fl = d.flip, ph = t * 16 + d.seed;
-  const run = d.moving && !reduce;
-  const y = F.y - (run ? Math.abs(Math.sin(ph)) * 1.8 : 0);
-  const fawn = '#9A6A3E', mask = '#2A1A10', K = 1.3;   // marrón   // un poco más grande que a escala real, para que se vea
+function updatePug(dt) {
+  if (JUEGO.activo) { updateJuego(dt); return; }
+  PETS.forEach(pet => updatePet(pet, dt));
+}
+const petsVisibles = () => PETS.filter(pet => JUEGO.activo || duenaDe(pet));
+
+function drawPet(d, t) {
+  const F = P(d.i, d.j, 0), x = F.x, fl = d.flip, husky = d.kind === 'husky';
+  const ph = t * (husky ? 13 : 16) + d.seed, run = d.moving && !reduce;
+  const y = F.y - (run ? Math.abs(Math.sin(ph)) * (husky ? 2.2 : 1.8) : 0);
+  const fur = husky ? '#5B6472' : '#9A6A3E', light = husky ? '#F2F2EF' : '#B88758', mask = husky ? '#3B414C' : '#2A1A10';
+  const K = husky ? 1.55 : 1.3, L = husky ? 1.25 : 1;   // husky más grande y más largo
   ctx.save(); ctx.translate(x, F.y); ctx.scale(K, K); ctx.translate(-x, -F.y);
-  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, F.y, 7.5, 3.2, 0, 0, 7); ctx.fill();
-  // cola enroscada (atrás)
-  const tx = x - fl * (d.sit ? 4.5 : 6.6), ty = y - (d.sit ? 5.5 : 9.5), wag = reduce ? 0 : Math.sin(t * (run ? 18 : 9)) * .7;
-  ctx.strokeStyle = shade(fawn, -.12); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(tx, ty, 2.3, wag, Math.PI * 1.65 + wag); ctx.stroke(); ctx.lineWidth = 1;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, F.y, 7.5 * L, 3.2, 0, 0, 7); ctx.fill();
+  // cola (atrás): enroscada en el pug, en hoz y peluda en el husky
+  const wag = reduce ? 0 : Math.sin(t * (run ? 18 : 9)) * .7;
+  if (husky) {
+    const tx = x - fl * (d.sit ? 5 : 8.5), ty = y - (d.sit ? 6 : 10);
+    ctx.strokeStyle = fur; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath();
+    ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - fl * 4, ty - 6 + wag * 2, tx - fl * .5, ty - 9 + wag * 2); ctx.stroke();
+    ctx.strokeStyle = light; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(tx - fl * 1.5, ty - 6 + wag * 2); ctx.lineTo(tx - fl * .5, ty - 9 + wag * 2); ctx.stroke();
+    ctx.lineWidth = 1; ctx.lineCap = 'butt';
+  } else {
+    const tx = x - fl * (d.sit ? 4.5 : 6.6), ty = y - (d.sit ? 5.5 : 9.5);
+    ctx.strokeStyle = shade(fur, -.12); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(tx, ty, 2.3, wag, Math.PI * 1.65 + wag); ctx.stroke(); ctx.lineWidth = 1;
+  }
   // patas
-  ctx.fillStyle = shade(fawn, -.18);
+  const legH = husky ? 6.5 : 4.5, ly = d.bow ? 1.5 : 0;
+  ctx.fillStyle = husky ? light : shade(fur, -.18);
   if (!d.sit) {
-    const s = run ? Math.sin(ph) * 1.7 : 0;
-    [[-5, s], [-2.2, -s], [2, s], [4.6, -s]].forEach(([dx, o]) => ctx.fillRect(x + dx * fl - .9, y - 4.5, 1.9, 4.5 - Math.max(0, o)));
-  } else { ctx.fillRect(x + fl * 1.2 - .9, y - 4, 1.9, 4); ctx.fillRect(x + fl * 3.2 - .9, y - 4, 1.9, 4); }
-  // cuerpo
-  ctx.fillStyle = fawn; ctx.beginPath();
-  if (d.sit) ctx.ellipse(x - fl * .5, y - 6.2, 5.2, 5.6, 0, 0, 7); else ctx.ellipse(x, y - 7, 7.2, 4.4, 0, 0, 7);
+    const s = run ? Math.sin(ph) * (husky ? 2.4 : 1.7) : 0;
+    [[-5, s], [-2.2, -s], [2, s], [4.6, -s]].forEach(([dx, o], k) => ctx.fillRect(x + dx * L * fl - .9, y - legH + (k > 1 ? ly : 0), husky ? 2.2 : 1.9, legH - Math.max(0, o) - (k > 1 ? ly : 0)));
+  } else { ctx.fillRect(x + fl * 1.2 - .9, y - legH + .5, husky ? 2.2 : 1.9, legH - .5); ctx.fillRect(x + fl * 3.2 - .9, y - legH + .5, husky ? 2.2 : 1.9, legH - .5); }
+  // cuerpo (el husky: lomo gris, pecho y barriga blancos)
+  const by = y - (husky ? 9.5 : 7) + (d.bow ? 1.2 : 0);
+  ctx.fillStyle = fur; ctx.beginPath();
+  if (d.sit) ctx.ellipse(x - fl * .5, y - (husky ? 8.5 : 6.2), 5.2 * L, (husky ? 7.2 : 5.6), 0, 0, 7); else ctx.ellipse(x, by, 7.2 * L, husky ? 4.8 : 4.4, 0, 0, 7);
   ctx.fill();
+  if (husky) { ctx.fillStyle = light; ctx.beginPath(); if (d.sit) ctx.ellipse(x + fl * 1.8, y - 7.5, 3, 5, 0, 0, 7); else ctx.ellipse(x + fl * 1.5, by + 2.2, 6.4, 2.4, 0, 0, 7); ctx.fill(); }
   // cabeza
-  const hx = x + fl * (d.sit ? 2.6 : 6.2), hy = y - (d.sit ? 12.8 : 11);
-  ctx.fillStyle = fawn; ctx.beginPath(); ctx.arc(hx, hy, 4.6, 0, 7); ctx.fill();
-  ctx.fillStyle = mask; ctx.beginPath(); ctx.ellipse(hx - 3.6, hy - 3.1, 1.6, 2.3, -.5, 0, 7); ctx.ellipse(hx + 3.6, hy - 3.1, 1.6, 2.3, .5, 0, 7); ctx.fill();
-  if (!d.back) {
-    ctx.fillStyle = mask; ctx.beginPath(); ctx.ellipse(hx + fl * 1.5, hy + 1.5, 2.8, 2.1, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(hx - 1.6 + fl * 1.1, hy - 1.1, 1, 0, 7); ctx.arc(hx + 1.6 + fl * 1.1, hy - 1.1, 1, 0, 7); ctx.fill();
-    if (run) { ctx.fillStyle = '#E5737F'; ctx.fillRect(hx + fl * 1.5 - .8, hy + 3, 1.6, 2); }
+  const hx = x + fl * (d.sit ? 2.6 : 6.2 * L), hy = (d.sit ? y - (husky ? 17 : 12.8) : by - (husky ? 5.5 : 4)) + (d.bow ? 2 : 0);
+  ctx.fillStyle = fur; ctx.beginPath(); ctx.arc(hx, hy, husky ? 5 : 4.6, 0, 7); ctx.fill();
+  if (husky) {
+    // orejas paradas
+    [-1, 1].forEach(s => { ctx.fillStyle = fur; ctx.beginPath(); ctx.moveTo(hx + s * 4.6, hy - 1.5); ctx.lineTo(hx + s * 3.4, hy - 9); ctx.lineTo(hx + s * .8, hy - 4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#E8B4B0'; ctx.beginPath(); ctx.moveTo(hx + s * 3.6, hy - 3); ctx.lineTo(hx + s * 3.2, hy - 7); ctx.lineTo(hx + s * 1.8, hy - 4); ctx.closePath(); ctx.fill(); });
+    if (!d.back) {
+      // antifaz blanco y hocico
+      ctx.fillStyle = light; ctx.beginPath(); ctx.ellipse(hx + fl * .8, hy + 1.6, 3.8, 3.3, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(hx - 2 + fl * .8, hy - 2.2, 1.3, .9, 0, 0, 7); ctx.ellipse(hx + 2 + fl * .8, hy - 2.2, 1.3, .9, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = light; ctx.beginPath(); ctx.ellipse(hx + fl * 4.2, hy + 1.8, 3, 2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#1C1C1C'; ctx.beginPath(); ctx.arc(hx + fl * 6.6, hy + 1.2, 1.1, 0, 7); ctx.fill();
+      ctx.fillStyle = '#4FA3E0'; ctx.beginPath(); ctx.arc(hx - 1.7 + fl * 1.3, hy - .4, 1.05, 0, 7); ctx.arc(hx + 1.7 + fl * 1.3, hy - .4, 1.05, 0, 7); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(hx - 1.6 + fl * 1.5, hy - .4, .45, 0, 7); ctx.arc(hx + 1.8 + fl * 1.5, hy - .4, .45, 0, 7); ctx.fill();
+      if (run) { ctx.fillStyle = '#E5737F'; ctx.fillRect(hx + fl * 4.5 - .8, hy + 3.4, 1.8, 2.4); }
+    }
+  } else {
+    ctx.fillStyle = mask; ctx.beginPath(); ctx.ellipse(hx - 3.6, hy - 3.1, 1.6, 2.3, -.5, 0, 7); ctx.ellipse(hx + 3.6, hy - 3.1, 1.6, 2.3, .5, 0, 7); ctx.fill();
+    if (!d.back) {
+      ctx.fillStyle = mask; ctx.beginPath(); ctx.ellipse(hx + fl * 1.5, hy + 1.5, 2.8, 2.1, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(hx - 1.6 + fl * 1.1, hy - 1.1, 1, 0, 7); ctx.arc(hx + 1.6 + fl * 1.1, hy - 1.1, 1, 0, 7); ctx.fill();
+      if (run) { ctx.fillStyle = '#E5737F'; ctx.fillRect(hx + fl * 1.5 - .8, hy + 3, 1.6, 2); }
+    }
   }
   ctx.restore();
   const topY = F.y - (F.y - hy) * K;
   labels.push(() => {
     ctx.font = '600 9px Inter, system-ui, sans-serif';
-    const tw = ctx.measureText(d.name).width + 10, ny = topY - 20;
-    rr(x - tw / 2, ny, tw, 12, 6); ctx.fillStyle = T.surface; ctx.fill(); ctx.strokeStyle = '#9A6A3E'; ctx.lineWidth = 1; ctx.stroke();
+    const tw = ctx.measureText(d.name).width + 10, ny = topY - (husky ? 24 : 20);
+    rr(x - tw / 2, ny, tw, 12, 6); ctx.fillStyle = T.surface; ctx.fill(); ctx.strokeStyle = d.color; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = T.text2; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.name, x, ny + 6.3);
+    if (JUEGO.activo && !reduce && Math.sin(t * 4 + d.seed) > .6) burbuja(x + 14, ny - 4, d.kind === 'pug' ? '🎾' : '🦴');
   });
 }
 
@@ -472,20 +550,54 @@ let busy = false;        // tu personaje va caminando
 let listo = false;       // el gestor ya mandó las cifras
 const enIframe = window.parent !== window;
 const avisar = msg => { if (enIframe) window.parent.postMessage(msg, '*'); };
-const labels = [];
+const labels = [], labelsArriba = [];
 
 /* ---------- Dibujo ---------- */
 function poly(pts, fill, stroke) { ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+// Diamante verde que flota y gira sobre tu personaje (como en Los Sims)
+function plumbob(x, y, t) {
+  const b = reduce ? 0 : Math.sin(t * 2.2) * 2, c = reduce ? 1 : Math.cos(t * 1.8), w = 6 * Math.max(.3, Math.abs(c)), cy = y + b;
+  ctx.fillStyle = 'rgba(80,200,90,.22)'; ctx.beginPath(); ctx.ellipse(x, cy + 13, 6, 2, 0, 0, 7); ctx.fill();
+  const lado = (s, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, cy - 10); ctx.lineTo(x + s * w, cy); ctx.lineTo(x, cy + 10); ctx.closePath(); ctx.fill(); };
+  lado(-1, c > 0 ? '#8EE07A' : '#4DBA55'); lado(1, c > 0 ? '#3FA54A' : '#7AD46B');
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(x, cy - 10); ctx.lineTo(x - w * .5, cy - 5); ctx.lineTo(x, cy - 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#2B7A33'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x, cy - 10); ctx.lineTo(x + w, cy); ctx.lineTo(x, cy + 10); ctx.lineTo(x - w, cy); ctx.closePath(); ctx.stroke(); ctx.lineWidth = 1;
+}
+// Globo de pensamiento con un ícono
+function burbuja(x, y, icono) {
+  ctx.fillStyle = T.surface; ctx.strokeStyle = T.border2; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x - 7, y + 12, 1.6, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x - 3.5, y + 8, 2.4, 0, 7); ctx.fill(); ctx.stroke();
+  rr(x - 1, y - 14, 20, 17, 8.5); ctx.fill(); ctx.stroke();
+  ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(icono, x + 9, y - 5.2);
+}
 
 function drawFloor() {
+  const MADERA = ['validacion', 'recepcion'];
+  const ruido = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
   for (let i = 0; i < W; i++) for (let j = 0; j < D; j++) {
-    const z = zoneAt(i + .5, j + .5);
-    let c = z ? mix(T.floor, T[z.tint + '-bg'], DARK ? .55 : .75) : T.floor;
-    if ((i + j) % 2) c = shade(toHex(c), DARK ? .025 : -.018);
-    if (z && hover === z.id) c = shade(toHex(c), DARK ? .06 : .35);
-    poly([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], c);
+    const z = zoneAt(i + .5, j + .5), hov = z && hover === z.id;
+    if (z && MADERA.includes(z.id)) {
+      // tablas de madera a lo largo de i, con vetas de tono distinto
+      const base = DARK ? '#5E4632' : (z.id === 'recepcion' ? '#D8B48A' : '#C99C6E');
+      for (let k = 0; k < 3; k++) {
+        let c = shade(base, (ruido(i + (k % 2 ? .5 : 0), j * 3 + k) - .5) * .16);
+        if (hov) c = shade(toHex(c), DARK ? .06 : .22);
+        poly([P(i, j + k / 3), P(i + 1, j + k / 3), P(i + 1, j + (k + 1) / 3), P(i, j + (k + 1) / 3)], c);
+      }
+      ctx.lineWidth = .5; poly([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], null, 'rgba(60,35,15,.12)'); ctx.lineWidth = 1;
+    } else {
+      let c = z ? mix(DARK ? T.floor : '#F4F3EF', T[z.tint + '-bg'], DARK ? .45 : .5) : T.floor;
+      if ((i + j) % 2) c = shade(toHex(c), DARK ? .03 : -.03);
+      if (hov) c = shade(toHex(c), DARK ? .06 : .35);
+      poly([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], c);
+      // boquilla entre baldosas
+      ctx.lineWidth = .7; poly([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], null, DARK ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)'); ctx.lineWidth = 1;
+    }
   }
+  // luz del sol que entra por las ventanas
+  if (!DARK) [[6.9, 8.9], [9.3, 11.3]].forEach(([a, b]) => poly([P(a + .5, .05), P(b + .5, .05), P(b + 2.2, 3.4), P(a + 2.2, 3.4)], 'rgba(255,236,190,.22)'));
   // borde inferior del piso (grosor)
   const th = .35;
   poly([P(W, 0), P(W, D), P(W, D, -th), P(W, 0, -th)], shade(toHex(T.wall2), -.08));
@@ -507,9 +619,21 @@ function drawWalls() {
   poly([P(-t, -t, WALL), P(W, -t, WALL), P(W, 0, WALL), P(0, 0, WALL), P(0, D, WALL), P(-t, D, WALL)], shade(toHex(w1), DARK ? .08 : .25));
   poly([P(W, -t, WALL), P(W, 0, WALL), P(W, 0, 0), P(W, -t, 0)], shade(toHex(w1), -.1));
   poly([P(-t, D, WALL), P(0, D, WALL), P(0, D, 0), P(-t, D, 0)], shade(toHex(w2), -.12));
-  // zócalo
-  poly([P(0, 0), P(W, 0), P(W, 0, .18), P(0, 0, .18)], shade(toHex(w1), -.07));
-  poly([P(0, 0), P(0, D), P(0, D, .18), P(0, 0, .18)], shade(toHex(w2), -.07));
+  // papel de colgadura: rayas verticales suaves
+  const raya = DARK ? 'rgba(255,255,255,.025)' : 'rgba(255,255,255,.22)';
+  for (let k = 0; k < W; k += .5) if ((k * 2) % 2 === 0) poly([P(k + .1, 0, 1.2), P(k + .3, 0, 1.2), P(k + .3, 0, WALL - .2), P(k + .1, 0, WALL - .2)], raya);
+  for (let k = 0; k < D; k += .5) if ((k * 2) % 2 === 0) poly([P(0, k + .1, 1.2), P(0, k + .3, 1.2), P(0, k + .3, WALL - .2), P(0, k + .1, WALL - .2)], raya);
+  // zócalo alto (friso) y su moldura
+  const fr1 = DARK ? '#3B342C' : '#C9B79C', fr2 = DARK ? '#342E27' : '#BBA88C';
+  poly([P(0, 0), P(W, 0), P(W, 0, 1.1), P(0, 0, 1.1)], fr1);
+  poly([P(0, 0), P(0, D), P(0, D, 1.1), P(0, 0, 1.1)], fr2);
+  for (let k = .75; k < W; k += 1.5) poly([P(k, 0, .25), P(k + 1.1, 0, .25), P(k + 1.1, 0, .9), P(k, 0, .9)], shade(fr1, DARK ? .04 : .07));
+  for (let k = .75; k < D; k += 1.5) poly([P(0, k, .25), P(0, k + 1.1, .25), P(0, k + 1.1, .9), P(0, k, .9)], shade(fr2, DARK ? .04 : .07));
+  poly([P(0, 0, 1.1), P(W, 0, 1.1), P(W, 0, 1.2), P(0, 0, 1.2)], shade(fr1, DARK ? .12 : .3));
+  poly([P(0, 0, 1.1), P(0, D, 1.1), P(0, D, 1.2), P(0, 0, 1.2)], shade(fr2, DARK ? .12 : .3));
+  // moldura de techo
+  poly([P(0, 0, WALL - .18), P(W, 0, WALL - .18), P(W, 0, WALL), P(0, 0, WALL)], shade(toHex(w1), DARK ? .05 : .18));
+  poly([P(0, 0, WALL - .18), P(0, D, WALL - .18), P(0, D, WALL), P(0, 0, WALL)], shade(toHex(w2), DARK ? .05 : .18));
   // ventanas en la pared derecha
   const sky = DARK ? '#1F2C3D' : '#CFE2F3', frame = shade(toHex(w1), -.12);
   [[6.9, 8.9], [9.3, 11.3]].forEach(([a, b]) => {
@@ -620,7 +744,7 @@ function drawPerson(p, t) {
   if (p.carry && back) rack();
   // pelo largo por detrás
   const hy = y - 35;
-  if (p.style === 'long' && !back) { ctx.fillStyle = p.hair; rr(x - 7.5, hy - 2, 15, 15, 5); ctx.fill(); }
+  if (p.style === 'long' && !back) { ctx.fillStyle = shade(p.hair, -.12); rr(x - 8.4, hy - 3, 16.8, 22, 6.5); ctx.fill(); }
   // cuerpo / bata
   ctx.fillStyle = p.coat; rr(x - 7.2, y - 28, 14.4, 16, 4.5); ctx.fill();
   if (p.coat === '#F7F8FA') { ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = .8; ctx.stroke(); }
@@ -638,28 +762,45 @@ function drawPerson(p, t) {
   ctx.fillStyle = p.hair;
   if (back) {
     ctx.beginPath(); ctx.arc(x, hy - .5, 7.4, 0, 7); ctx.fill();
-    if (p.style === 'long') { rr(x - 7.4, hy, 14.8, 13, 5); ctx.fill(); }
+    if (p.style === 'long') { rr(x - 8.2, hy - 1, 16.4, 21, 6.5); ctx.fill(); }
+    if (p.style === 'pony') { ctx.beginPath(); ctx.ellipse(x, hy + 7, 3.1, 8, 0, 0, 7); ctx.fill(); if (p.tie) { ctx.fillStyle = p.tie; rr(x - 2.6, hy - 1.2, 5.2, 2.2, 1); ctx.fill(); } }
   } else {
     ctx.beginPath(); ctx.arc(x, hy - .6, 7.4, Math.PI, 0); ctx.fill();
     ctx.beginPath(); ctx.ellipse(x - fl * 2.5, hy - 3.2, 5.4, 2.6, -fl * .3, 0, 7); ctx.fill();
     // ojos y mejillas
     ctx.fillStyle = '#2A211C'; ctx.beginPath(); ctx.arc(x - 2.5 + fl * 1.3, hy + .8, .95, 0, 7); ctx.arc(x + 2.5 + fl * 1.3, hy + .8, .95, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(230,110,110,.35)'; ctx.beginPath(); ctx.arc(x - 4.3 + fl, hy + 3, 1.5, 0, 7); ctx.arc(x + 4.3 + fl, hy + 3, 1.5, 0, 7); ctx.fill();
+    if (p.fem) {
+      // pestañas y labios
+      ctx.strokeStyle = '#2A211C'; ctx.lineWidth = .7; ctx.beginPath();
+      [-2.5, 2.5].forEach(dx => { const ex = x + dx + fl * 1.3; ctx.moveTo(ex - 1.3, hy - .1); ctx.lineTo(ex - .3, hy + .2); ctx.moveTo(ex + .3, hy + .2); ctx.lineTo(ex + 1.3, hy - .1); });
+      ctx.stroke(); ctx.lineWidth = 1;
+      ctx.fillStyle = '#C2566B'; ctx.beginPath(); ctx.ellipse(x + fl * 1.3, hy + 4, 1.5, .8, 0, 0, 7); ctx.fill();
+    }
+    if (p.style === 'long') {
+      // mechones que caen por delante de los hombros
+      ctx.fillStyle = p.hair; rr(x - 8.6, hy - 2.5, 3.6, 18.5, 1.8); ctx.fill(); rr(x + 5, hy - 2.5, 3.6, 18.5, 1.8); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; rr(x - 7.8, hy - 1, 1.1, 12, .6); ctx.fill();
+    }
   }
   ctx.fillStyle = p.hair;
   if (p.style === 'bun') { ctx.beginPath(); ctx.arc(x - fl * 1.5, hy - 8.3, 3.4, 0, 7); ctx.fill(); }
-  if (p.style === 'pony') { ctx.beginPath(); ctx.ellipse(x - fl * 7.3, hy + 1, 2.6, 5.2, fl * .35, 0, 7); ctx.fill(); }
+  if (p.style === 'pony' && !back) {
+    ctx.beginPath(); ctx.ellipse(x - fl * 8.4, hy + 4, 2.9, 8, fl * .3, 0, 7); ctx.fill();
+    if (p.tie) { ctx.fillStyle = p.tie; ctx.beginPath(); ctx.arc(x - fl * 6.9, hy - 2.6, 1.9, 0, 7); ctx.fill(); }
+  }
   // acción: lector de código de barras
   if (p.act === 'scan' && !p.moving && !reduce && (t * 1.3 + p.seed) % 1.6 < .35) {
     const s = p.plan[p.k].face, tgt = P(s[0], s[1], 1.4);
     ctx.strokeStyle = 'rgba(229,72,77,.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x + fl * 7, y - 18); ctx.lineTo(tgt.x, tgt.y); ctx.stroke(); ctx.lineWidth = 1;
   }
-  labels.push(() => {
+  (p.isMe ? labelsArriba : labels).push(() => {   // la tuya va encima de todas
   ctx.font = '600 10.5px Inter, system-ui, sans-serif';
   const txt = p.isMe ? p.tag : p.name;
   const tw = ctx.measureText(txt).width + 12, ny = hy - 22;
   rr(x - tw / 2, ny, tw, 15, 7.5); ctx.fillStyle = p.isMe ? T.accent : T.surface; ctx.fill(); ctx.strokeStyle = p.isMe ? T.accent : p.color; ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineWidth = 1;
-  if (p.isMe) { ctx.beginPath(); ctx.moveTo(x - 4, ny + 15); ctx.lineTo(x, ny + 19); ctx.lineTo(x + 4, ny + 15); ctx.closePath(); ctx.fillStyle = T.accent; ctx.fill(); }
+  if (p.isMe) plumbob(x, ny - 15, t);
+  else if (!p.moving && !reduce && p.act && ((t * .22 + p.seed * .37) % 1) < .2) burbuja(x + 15, ny - 6, { type: '💻', scan: '🧪', led: '⚙️' }[p.act] || '💭');
   ctx.fillStyle = p.isMe ? '#FFFFFF' : T.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, ny + 7.8);
   });
 }
@@ -756,11 +897,15 @@ function frame(t) {
   drawWalls(); drawFloor();
   const list = boxes.map(b => ({ d: b.depth, f: () => drawBox(b, t) }))
     .concat(PEOPLE.map(p => ({ d: p.i + p.j + .03, f: () => drawPerson(p, t) })))
-    .concat(objetivoPug() ? [{ d: PUG.i + PUG.j + .02, f: () => drawPug(PUG, t) }] : [])
+    .concat(petsVisibles().map(pet => ({ d: pet.i + pet.j + .02, f: () => drawPet(pet, t) })))
     .concat(modo === 'libre' ? [] : [{ d: ME.i + ME.j + .04, f: () => drawPerson(ME, t) }]);
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
+  const c = P(W / 2, D / 2), g = ctx.createRadialGradient(c.x, c.y, 40, c.x, c.y, LW * .62);
+  g.addColorStop(0, DARK ? 'rgba(255,220,160,.03)' : 'rgba(255,226,170,.10)'); g.addColorStop(1, 'rgba(0,0,0,' + (DARK ? .22 : .08) + ')');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, LW, LH);
   drawPins(t);
   labels.forEach(f => f()); labels.length = 0;
+  labelsArriba.forEach(f => f()); labelsArriba.length = 0;
 }
 let last = performance.now();
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); frame(now / 1000); requestAnimationFrame(loop); }
@@ -775,7 +920,7 @@ let lastSig = '';
 const corto = z => z.name.split(' · ')[0];
 function renderDetail(force) {
   const z = ZONES.find(q => q.id === selected);
-  const here = [...PEOPLE, ...(objetivoPug() ? [PUG] : [])].filter(p => zoneAt(p.i, p.j)?.id === z.id);
+  const here = [...PEOPLE, ...petsVisibles()].filter(p => zoneAt(p.i, p.j)?.id === z.id);
   const sig = [z.id, modo, actual, busy, listo, z.pin].join('|') + '|' + here.map(p => p.name + p.label).join(',');
   if (!force && sig === lastSig) return; lastSig = sig;
   const esActual = modo === 'cambio' && z.id === actual;
@@ -802,7 +947,7 @@ function renderDetail(force) {
     <dl class="metrics">${z.metrics.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     ${z.secciones.length ? `<ul class="secs"><li class="lbl" style="list-style:none">Se abre en el gestor</li>${z.secciones.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
     <div class="people"><div class="lbl">En esta zona ahora</div>
-      ${here.length ? here.map(p => `<div class="person"><span class="av" style="background:${p.isPug ? '#9A6A3E' : p.color}">${p.isPug ? '🐾' : p.name[0]}</span><div><div class="pn">${p.full || p.name} · ${p.role}</div><div class="pa">${p.label}</div></div></div>`).join('') : '<div class="empty">Nadie trabajando aquí en este momento</div>'}
+      ${here.length ? here.map(p => `<div class="person"><span class="av" style="background:${p.color}">${p.isPug ? '🐾' : p.name[0]}</span><div><div class="pn">${p.full || p.name} · ${p.role}</div><div class="pa">${p.label}</div></div></div>`).join('') : '<div class="empty">Nadie trabajando aquí en este momento</div>'}
     </div>
     ${botones}`;
   const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
@@ -884,6 +1029,7 @@ new MutationObserver(readTheme).observe(document.documentElement, { attributes: 
 window.addEventListener('resize', resize);
 if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
 resize(); renderList(); renderDetail(true); tick();
+empezarJuego();
 setInterval(tick, 15000); setInterval(() => renderDetail(false), 500);
 document.fonts && document.fonts.ready.then(() => {});
 requestAnimationFrame(loop);
