@@ -483,10 +483,25 @@ function proximoMontajeGlobal(desdeISO, montajeDow) {
   return desdeISO;
 }
 // Oportunidad de una muestra: días hábiles desde el primer montaje después de la
-// recepción (o del ingreso, si todavía no llega) contra el límite de la prueba
+// RECEPCIÓN contra el límite de la prueba. Si el tubo no ha llegado no hay
+// vencimiento (el laboratorio no puede hacer nada): se devuelve { sinRecibir, diasSinRecibir }
+// y quedan queda indefinido, así no entra en "vence hoy / mañana" ni en lo urgente.
+// Las ya validadas sin recepción registrada siguen usando el ingreso (cumplimiento).
 function oportunidadMuestra(m) {
-  const ref = m?.fecha_recepcion || m?.fecha_ingreso;
-  if (!ref) return null;
+  if (!m) return null;
+  if (!m.fecha_recepcion && !m.fecha_validacion) {
+    if (!m.fecha_ingreso) return null;
+    const ing = new Date(m.fecha_ingreso).toLocaleDateString('en-CA', { timeZone: TZ_CO });
+    return { sinRecibir: true, diasSinRecibir: diasHabilesGlobal(ing, hoyCO()), ingreso: ing };
+  }
+  return calcOportunidad(m, m.fecha_recepcion || m.fecha_ingreso);
+}
+// Oportunidad contada desde el INGRESO, aunque no se haya recibido: solo para la
+// alerta de "por recibir fuera de oportunidad" (muestras que no llegan a tiempo).
+function oportunidadDesdeIngreso(m) {
+  return m?.fecha_ingreso ? calcOportunidad(m, m.fecha_ingreso) : null;
+}
+function calcOportunidad(m, ref) {
   const cfg = CONFIG_PRUEBA[nombreCorto(m.estudio_nombre, m.estudio_codigo)] || {};
   const limite = cfg.limite || 3;
   const desde = new Date(ref).toLocaleDateString('en-CA', { timeZone: TZ_CO });
@@ -501,12 +516,20 @@ function opSeg(r) {
 }
 function celdaOpSeg(op) {
   if (!op) return '<span style="color:var(--text3)">—</span>';
+  if (op.sinRecibir) {
+    const ingTxt = new Date(op.ingreso + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
+    const hace = op.diasSinRecibir === 0 ? 'ingresó hoy' : `ingresó hace ${op.diasSinRecibir} d háb.`;
+    return `<div class="gv-op" title="El tubo aún no se recibe: la oportunidad empieza a contar cuando se escanee en recepción">
+    <span class="gv-op-txt" style="color:var(--text3)">Sin recibir</span>
+    <span class="gv-sub">${hace} · ${ingTxt}</span>
+  </div>`;
+  }
   const col = op.quedan < 0 ? 'var(--red)' : op.quedan <= 1 ? 'var(--yellow)' : 'var(--green)';
   const txt = op.quedan < 0 ? `Vencida hace ${-op.quedan} d` : op.quedan === 0 ? 'Vence hoy' : op.quedan === 1 ? 'Vence mañana' : `Quedan ${op.quedan} d`;
   const pct = Math.min(100, Math.max(4, op.usados / op.limite * 100));
   const venceTxt = new Date(op.vence + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
   const montajeTxt = new Date(op.montaje + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
-  return `<div class="gv-op" title="${op.usados} de ${op.limite} días hábiles desde el montaje del ${montajeTxt} (primer montaje después de ${op.recibida ? 'la recepción' : 'el ingreso; aún no se recibe'}) · vence ${venceTxt}">
+  return `<div class="gv-op" title="${op.usados} de ${op.limite} días hábiles desde el montaje del ${montajeTxt} (primer montaje después de la recepción) · vence ${venceTxt}">
     <span class="gv-op-txt" style="color:${col}">${txt}</span>
     <div class="gv-op-bar"><i style="width:${pct}%;background:${col}"></i></div>
     <span class="gv-sub">${op.porMontar ? 'Se monta ' + montajeTxt : op.usados + '/' + op.limite + ' d háb.'} · vence ${venceTxt}</span>

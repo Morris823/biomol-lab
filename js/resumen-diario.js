@@ -19,12 +19,14 @@ async function renderUrgentes(el) {
   const hoy = hoyCO();
   // Días hábiles que quedan (negativo = vencida), desde el primer montaje de la prueba
   const op = m => oportunidadMuestra(m)?.quedan ?? null;
+  // Para las que no han llegado: oportunidad contada desde el ingreso (¿el tubo viene tarde?)
+  const opIng = m => oportunidadDesdeIngreso(m)?.quedan ?? null;
   const tubos = arr => new Set(arr.map(m => m.nro_muestra)).size;
   const manuales = typeof PRUEBAS_MANUALES_SANGRE !== 'undefined' ? PRUEBAS_MANUALES_SANGRE : new Set();
 
   // Por recibir (todas las pruebas, desde el ingreso)
   const porRecibir = M.filter(m => m.estado === 'pendiente' && !m.gestionada && corto(m) !== 'TB');
-  const recVenc = porRecibir.filter(m => (op(m) ?? 99) < 0), recPorVencer = porRecibir.filter(m => [0, 1].includes(op(m)));
+  const recVenc = porRecibir.filter(m => (opIng(m) ?? 99) < 0), recPorVencer = porRecibir.filter(m => [0, 1].includes(opIng(m)));
   // Manuales sin resultado
   const man = M.filter(m => manuales.has(corto(m)) && ['pendiente', 'sin-validar'].includes(m.estado));
   const manVenc = man.filter(m => (op(m) ?? 99) < 0), manPorVencer = man.filter(m => [0, 1].includes(op(m)));
