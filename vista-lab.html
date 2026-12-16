@@ -274,7 +274,7 @@ B(11.1, 12.7, 0, .7, .7, .85, '#D9A53A', { bin: true });
 /* ---------- Personas (datos de ejemplo) ---------- */
 // match: palabras que deben estar en el nombre del usuario del gestor para reconocerlo
 const PEOPLE = [
-  { name: 'Gloria', full: 'Gloria Ramírez', match: ['gloria'], role: 'Auxiliar', color: '#0F6E56', coat: '#3FA58A', hair: '#3B2A20', style: 'pony', tie: '#E5484D', fem: true, skin: '#E8B996',
+  { name: 'Gloria', full: 'Gloria Ramírez', match: ['gloria'], role: 'Auxiliar', color: '#0F6E56', coat: '#3FA58A', hair: '#3B2A20', style: 'pony', tie: '#FFFFFF',   /* chulo blanco */ fem: true, skin: '#E8B996',
     plan: [
       { to: [14.35, 9.9], wait: 6, face: [14.35, 8.6], act: 'scan', label: 'Escaneando muestras' },
       { to: [15.9, 9.9], wait: 5, face: [15.6, 8.6], act: 'scan', label: 'Escaneando muestras' },
@@ -763,7 +763,7 @@ function drawPerson(p, t) {
   if (back) {
     ctx.beginPath(); ctx.arc(x, hy - .5, 7.4, 0, 7); ctx.fill();
     if (p.style === 'long') { rr(x - 8.2, hy - 1, 16.4, 21, 6.5); ctx.fill(); }
-    if (p.style === 'pony') { ctx.beginPath(); ctx.ellipse(x, hy + 7, 3.1, 8, 0, 0, 7); ctx.fill(); if (p.tie) { ctx.fillStyle = p.tie; rr(x - 2.6, hy - 1.2, 5.2, 2.2, 1); ctx.fill(); } }
+    if (p.style === 'pony') { ctx.beginPath(); ctx.ellipse(x, hy + 7, 3.1, 8, 0, 0, 7); ctx.fill(); if (p.tie) { ctx.fillStyle = p.tie; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .6; rr(x - 3, hy - 1.6, 6, 3, 1.5); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1; } }
   } else {
     ctx.beginPath(); ctx.arc(x, hy - .6, 7.4, Math.PI, 0); ctx.fill();
     ctx.beginPath(); ctx.ellipse(x - fl * 2.5, hy - 3.2, 5.4, 2.6, -fl * .3, 0, 7); ctx.fill();
@@ -787,7 +787,7 @@ function drawPerson(p, t) {
   if (p.style === 'bun') { ctx.beginPath(); ctx.arc(x - fl * 1.5, hy - 8.3, 3.4, 0, 7); ctx.fill(); }
   if (p.style === 'pony' && !back) {
     ctx.beginPath(); ctx.ellipse(x - fl * 8.4, hy + 4, 2.9, 8, fl * .3, 0, 7); ctx.fill();
-    if (p.tie) { ctx.fillStyle = p.tie; ctx.beginPath(); ctx.arc(x - fl * 6.9, hy - 2.6, 1.9, 0, 7); ctx.fill(); }
+    if (p.tie) { ctx.fillStyle = p.tie; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.ellipse(x - fl * 6.9, hy - 2.4, 2.2, 2.6, fl * .3, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1; }
   }
   // acción: lector de código de barras
   if (p.act === 'scan' && !p.moving && !reduce && (t * 1.3 + p.seed) % 1.6 < .35) {
