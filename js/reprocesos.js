@@ -383,7 +383,7 @@ async function loadNuevasMuestras() {
         const pruebaActual = r.estudio_nombre ? nombreCorto(r.estudio_nombre,'') : '';
         return `<tr>
           <td class="mono">${fmt(r.fecha)}</td>
-          <td class="mono">${r.nro_muestra}</td>
+          <td class="mono">${r.nro_muestra}${r.llego_en ? `<div style="font-size:10px;font-family:var(--font);color:var(--green)" title="Llegó con el mismo código${r.llego_por ? ' · recibió ' + r.llego_por : ''}"><i class="ti ti-refresh"></i> Llegó ${fmt(r.llego_en)}</div>` : ''}</td>
           <td onclick="event.stopPropagation()">
             <select style="font-size:11px;padding:2px 4px;border-radius:4px;border:0.5px solid var(--border2);background:var(--bg2)"
               onchange="editarPruebaReproceso('${r.id}','nuevas_muestras',this.value)">

@@ -20,6 +20,8 @@ async function processScan(val) {
   const {data: recsExist} = await sb.from('recepciones').select('id,fecha_recepcion').eq('nro_muestra', val).order('fecha_recepcion', {ascending:false});
   const recExist = recsExist && recsExist.length > 0 ? recsExist[0] : null;
   const esDuplicadoBD = !!recExist && !esDuplicado;
+  // ¿La recepción anterior fue de otro día? (posible nueva muestra que llegó con el mismo código)
+  const deOtroDia = !!recExist && new Date(recExist.fecha_recepcion).toLocaleDateString('en-CA', { timeZone: TZ_CO }) < hoyCO();
   // Buscar en ingresos
   const pruebas = allMuestras.filter(m => m.nro_muestra === val);
   const sinIngreso = pruebas.length === 0;
@@ -37,6 +39,9 @@ async function processScan(val) {
     toast('Muestra rescatada de hematología — salió de la lista', 'ok');
   }
 
+  // Nueva muestra que llegó con el mismo código: sale de "Nueva muestra" y vuelve a entrar
+  const reingreso = !sinIngreso && deOtroDia ? await reingresarNuevaMuestra(val, pruebas) : [];
+
   const hora = new Date().toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'});
 
   if (sinIngreso) {
@@ -51,7 +56,13 @@ async function processScan(val) {
     const nombresUnicos = [...new Set(pruebas.map(p => nombreCorto(p.estudio_nombre, p.estudio_codigo)))];
     const nombresPruebas = nombresUnicos;
     recepciones.unshift({hora, cod: val, pac: pruebas[0].paciente, pruebas: nombresPruebas});
-  if (esDuplicado || esDuplicadoBD) {
+  if (reingreso.length) {
+    const antes = new Date(recExist.fecha_recepcion).toLocaleDateString('es-CO', { timeZone: TZ_CO, weekday: 'short', day: 'numeric', month: 'short' });
+    fb.className = 'scan-fb sf-ok';
+    fb.innerHTML = `<strong><i class="ti ti-refresh"></i> Llegó la nueva muestra — ${pruebas[0].paciente||val}</strong>
+      <div style="font-size:11px;margin-top:4px">Este código ya se había recibido el ${antes} y estaba en <strong>Nueva muestra</strong>. Vuelve a entrar como Sin validar${reingreso.includes('Geno HIV') ? '; en Genotipo VIH queda esperando la CV' : ''}.</div>
+      ${nombresPruebas.map(p=>`<div class="prueba-row"><span>${p}</span>${pill(reingreso.includes(p) ? 'sin-validar' : 'recibido')}</div>`).join('')}`;
+  } else if (esDuplicado || esDuplicadoBD) {
     scanDups++;
     const hora_ant = esDuplicado ? alreadyThis.hora : fmtHora(recExist.fecha_recepcion);
     fb.className = 'scan-fb sf-dup';
