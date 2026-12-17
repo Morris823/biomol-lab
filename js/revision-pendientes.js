@@ -431,7 +431,7 @@ async function cruzarNuevasMuestrasSeg(area) {
   const nros = [...new Set(activos.map(r => r.nro_muestra).filter(Boolean))];
   const nms = [];
   for (let i = 0; i < nros.length; i += 100) {
-    const {data} = await sb.from('nuevas_muestras').select('od_id,nro_muestra,estudio_nombre').in('nro_muestra', nros.slice(i, i + 100));
+    const {data} = await sb.from('nuevas_muestras').select('od_id,nro_muestra,estudio_nombre').in('nro_muestra', nros.slice(i, i + 100)).is('llego_en', null);
     nms.push(...(data || []));
   }
   const norm = t => String(t || '').replace(/\s+/g, ' ').trim().toUpperCase();

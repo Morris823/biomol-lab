@@ -393,7 +393,7 @@ function gvRenderDrawer() {
   if (m.fecha_recepcion) h.push({ f: m.fecha_recepcion, t: `Recibida en el laboratorio${m.recibido_por ? ' (' + gvEsc(m.recibido_por) + ')' : ''}`, c: 'ok' });
   if (gvCV(g) != null) h.push({ f: g.cv_fecha, t: `CV del tubo ${gvEsc(gvCVtxt(g))} copias/mL → ${Number(g.cv_num) < GV_UMBRAL_CV ? 'no se realiza' : 'apta'}`, c: Number(g.cv_num) < GV_UMBRAL_CV ? 'bad' : 'ok' });
   gvPos.filter(x => x.od_id === m.od_id).forEach(x => { const c = gvCorrida(x.corrida_id);
-    h.push({ f: x.created_at, t: `${x.repetida ? 'Repetida en' : 'Asignada a'} la corrida ${c ? c.letra + '-' + c.anio : ''} como ${gvIdTxt(x)} (extracción ${x.extraccion})`, c: 'ok' });
+    h.push({ f: x.created_at, t: `${x.nota === NOTA_MUESTRA_ANTERIOR ? 'Muestra anterior en' : x.repetida ? 'Repetida en' : 'Asignada a'} la corrida ${c ? c.letra + '-' + c.anio : ''} como ${gvIdTxt(x)} (extracción ${x.extraccion})`, c: 'ok' });
     if (x.amplificacion === 'no') h.push({ f: c?.fecha_seq || c?.fecha_ext2 || x.created_at, t: `${gvIdTxt(x)} no amplificó`, c: 'bad' }); });
   if (g.nueva_muestra_fecha) h.push({ f: g.nueva_muestra_fecha, t: `Nueva muestra solicitada${g.nueva_muestra_por ? ' (' + gvEsc(g.nueva_muestra_por) + ')' : ''}`, c: '' });
   if (g.vinculo_od) { const n = gvM(g.vinculo_od); if (n) h.push({ f: n.fecha_ingreso, t: `Llegó la nueva muestra ${n.nro_muestra}`, c: 'now', od: n.od_id }); }
@@ -541,7 +541,7 @@ function gvRenderCorridas() {
     if (p.verificacion) return `<tr class="gv-fila-ver"><td><span class="gv-id">${gvIdTxt(p)}</span></td><td colspan="3"><input value="${gvEsc(p.verificacion)}" ${cerrada ? 'disabled' : ''} style="font-size:12px;padding:3px 7px;width:260px;color:var(--teal);font-weight:500" onchange="gvActPos('${p.id}',{verificacion:this.value})"></td><td>${gvExt(p, cerrada)}</td><td><span class="gv-sub">verificación</span></td><td><div class="gv-acc">${editable ? `<button class="btn" title="Quitar" onclick="gvQuitarPos('${p.id}')"><i class="ti ti-x"></i></button>` : ''}</div></td></tr>`;
     const m = p.od_id ? gvM(p.od_id) : null, o = m ? gvOportunidad(m) : null;
     const nombre = m ? gvNombre(m) : (p.paciente || '—');
-    return `<tr class="${p.amplificacion === 'no' ? 'gv-fila-no' : ''}"><td><span class="gv-id">${gvIdTxt(p)}</span>${p.repetida ? '<div class="gv-sub">repetida</div>' : ''}</td><td class="mono">${p.nro_muestra || '—'}</td>
+    return `<tr class="${p.amplificacion === 'no' ? 'gv-fila-no' : ''}"><td><span class="gv-id">${gvIdTxt(p)}</span>${p.repetida ? `<div class="gv-sub">${p.nota === NOTA_MUESTRA_ANTERIOR ? 'muestra anterior' : 'repetida'}</div>` : ''}</td><td class="mono">${p.nro_muestra || '—'}</td>
       <td>${gvEsc(nombre)}<div class="gv-sub">${o && !o.parado ? (o.quedan >= 0 ? 'quedan ' + o.quedan + ' d háb.' : 'vencida') : (p.nota ? gvEsc(p.nota) : '')}</div></td>
       <td class="mono">${gvEsc(p.cv || '')}</td><td>${gvExt(p, cerrada)}</td>
       <td><select class="gv-amp" ${cerrada ? 'disabled' : ''} onchange="gvCambiarAmp('${p.id}',this.value)">${[['pend', 'Pendiente'], ['si', 'Amplificó'], ['no', 'No amplificó']].map(([k, l]) => `<option value="${k}" ${p.amplificacion === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
