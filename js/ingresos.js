@@ -26,6 +26,41 @@ const notaTuboAdicional = (original, principal) => original !== principal
   ? `<div style="font-size:11px;margin-top:4px;color:var(--accent)"><i class="ti ti-link"></i> <strong>${original}</strong> es el segundo tubo de la orden <strong>${principal}</strong> (mismo OD_ID): se registró con el código principal.</div>`
   : '';
 
+// Códigos conocidos por nombre de prueba (respaldo si en la base no hay otro ingreso con ese nombre)
+const CODIGO_POR_NOMBRE = [
+  [/GENOTIPIFICAC.*VIH/, '1001882'],
+  [/VIH CARGA VIRAL/, '1000165'],
+  [/TAMIZAJE ADN-PVH.*CITOLOG/, '1011771'],
+  [/TAMIZAJE ADN-PVH.*CCU/, '1009395'],
+  [/PAPILOMAVIRUS \(PVH\) POR PCR/, '1000107'],
+  [/CITOMEGALOVIRUS.*CARGA VIRAL/, '1001543'],
+  [/HEPATITIS C.*CARGA VIRAL/, '1001955'],
+  [/HEPATITIS B.*CARGA VIRAL/, '1001953'],
+  [/MYCOBACTERIUM TUBERCULOSIS/, '1001662'],
+  [/HOMOCISTEINA/, '1004512'],
+];
+async function completarCodigosPorNombre(filas) {
+  const sinCod = filas.filter(r => !String(r.estudio_codigo || '').trim() && r.estudio_nombre);
+  if (!sinCod.length) return;
+  const nombres = [...new Set(sinCod.map(r => r.estudio_nombre))];
+  const mapa = {};
+  // 1) Lo que ya dice la base: el código más usado para ese mismo nombre
+  for (const n of nombres) {
+    const { data } = await sb.from('ingresos').select('estudio_codigo').eq('estudio_nombre', n).not('estudio_codigo', 'is', null).neq('estudio_codigo', '').limit(200);
+    const cuenta = {};
+    (data || []).forEach(x => { cuenta[x.estudio_codigo] = (cuenta[x.estudio_codigo] || 0) + 1; });
+    const mejor = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0];
+    if (mejor) mapa[n] = mejor[0];
+  }
+  // 2) Respaldo: tabla de nombres conocidos
+  nombres.forEach(n => { if (!mapa[n]) { const k = CODIGO_POR_NOMBRE.find(([re]) => re.test(n.toUpperCase())); if (k) mapa[n] = k[1]; } });
+  const sinResolver = new Set();
+  sinCod.forEach(r => { if (mapa[r.estudio_nombre]) r.estudio_codigo = mapa[r.estudio_nombre]; else sinResolver.add(r.estudio_nombre); });
+  const completadas = sinCod.length - sinCod.filter(r => !r.estudio_codigo).length;
+  if (completadas) toast(`${completadas} fila${completadas > 1 ? 's' : ''} sin código de prueba: se completó por el nombre`, 'ok');
+  if (sinResolver.size) toast('Sin código y sin poder deducirlo: ' + [...sinResolver].join(', '), 'err');
+}
+
 async function processIngresosFile(file) {
   document.getElementById('imp-prog').style.display = 'block';
   document.getElementById('imp-result').style.display = 'none';
@@ -40,6 +75,9 @@ async function processIngresosFile(file) {
   // Hemoleucogramas (1001934): no se guardan como ingreso (el filtro de pruebas ya
   // los descarta); solo se usan para marcar las pruebas manuales del mismo tubo.
   const nrosHemo = nrosConHemograma(rows);
+  // A veces LabCore manda filas SIN código de prueba: se completa por el nombre
+  // (si no, Genotipo VIH no las ve y el filtro de otras regionales no las excluye).
+  await completarCodigosPorNombre(normalized);
 
   // ---- Filtro: muestras que NO son del área y llegan por error de LabCore ----
   // Se excluyen VIH y VPH cuando vienen de sedes de OTRA regional.
