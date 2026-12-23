@@ -124,7 +124,7 @@ const SEDE_REGIONAL = {
   'Ay Dx Sura Malambo':'Barranquilla','Ay Dx Salud Sura Bucaramanga':'Barranquilla',
   'Ay Dx Sura Referencia Bucaramanga LAB':'Barranquilla','Ay Dx Sura Santa Marta':'Barranquilla',
   'Ay Dx Sura Domicilios Norte':'Barranquilla','Ay Dx Salud Sura Cúcuta':'Barranquilla',
-  'Ay Dx Sura Pie de Popa Toma de Muestras':'Barranquilla','Ay Dx Sura VIVA Barranquilla Póliza':'Barranquilla',
+  'Ay Dx Sura Pie de Popa Toma de Muestras':'Barranquilla','Ay Dx Salud Sura Serena del Mar':'Barranquilla','Ay Dx Sura VIVA Barranquilla Póliza':'Barranquilla',
   'Ay Dx Colsubsidio Aventura Plaza':'Cali','Ay Dx Sura CONFA Manizales':'Cali',
   'Ay Dx Colsubsidio Pereira Pinares':'Cali','Ay Dx Sura Armenia Norte':'Cali',
   'Ay Dx Sura Vivir Norte':'Cali','Ay Dx Sura La Flora':'Cali',
