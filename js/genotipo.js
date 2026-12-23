@@ -552,6 +552,10 @@ function gvRenderCorridas() {
   }).join('');
   document.getElementById('gv-cdet').innerHTML = `
     <div class="panel"><div class="panel-header"><span class="panel-title">Corrida ${c.letra} · ${c.anio} <span class="gv-sub" style="margin-left:6px">IDs ${c.letra}1, ${c.letra}2… según la posición</span></span>
+      <div style="display:flex;gap:6px;align-items:center;margin-left:auto;margin-right:10px"><span class="gv-sub"><i class="ti ti-printer"></i> Imprimir:</span>
+        <button class="btn" ${ps.some(p => p.extraccion === 1) ? '' : 'disabled'} onclick="gvImprimir('${c.id}',1)">Extracción 1</button>
+        <button class="btn" ${ps.some(p => p.extraccion === 2) ? '' : 'disabled'} onclick="gvImprimir('${c.id}',2)">Extracción 2</button>
+        <button class="btn" ${ps.length ? '' : 'disabled'} onclick="gvImprimir('${c.id}',0)">Corrida completa</button></div>
       <div class="chips"><span class="chip ${gvVista === 'pos' ? 'active' : ''}" onclick="gvVista='pos';gvRender()">Posiciones</span><span class="chip ${gvVista === 'tec' ? 'active' : ''}" onclick="gvVista='tec';gvRender()">Hoja técnica</span></div></div>
       <div style="padding:12px 14px;border-bottom:0.5px solid var(--border);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
         <div class="mc"><div class="mc-label">Muestras</div><div class="mc-value">${pac.length}<span class="gv-sub" style="font-size:12px"> / 24</span></div><div class="gv-prog"><i style="width:${Math.min(100, pac.length / 24 * 100)}%"></i></div></div>
@@ -574,6 +578,34 @@ function gvRenderCorridas() {
       <tbody>${filas || '<tr><td colspan="7" class="empty-state">Agrega muestras de la cola de aptas o escanea el tubo</td></tr>'}</tbody></table></div>`}
     </div>
     <div class="gv-nota"><b>Reglas:</b> el ID es la letra + la posición. Se puede extraer en dos partes; la secuenciación es con 24 que amplificaron. Si una <b>no amplifica</b> conserva su ID y queda <i>Sin resultado</i>; con <b>Reemplazar</b> entra la siguiente de la cola (por eso una corrida puede pasar de 24). <i class="ti ti-repeat"></i> repite la extracción de una muestra en la misma corrida. En el año nuevo la letra vuelve a la A.</div>`;
+}
+// Hoja para imprimir: muestras de la extracción 1, de la 2 o la corrida completa (n = 0)
+function gvImprimir(cid, n) {
+  const c = gvCorrida(cid); if (!c) return;
+  const ps = gvPosC(c).filter(p => !n || p.extraccion === n);
+  if (!ps.length) { toast('No hay posiciones para imprimir', 'info'); return; }
+  const amp = { pend: 'Pendiente', si: 'Amplificó', no: 'No amplificó' };
+  const titulo = n ? `Extracción ${n}` : 'Corrida completa';
+  const fechaExt = n ? (c['fecha_ext' + n] ? fmt(c['fecha_ext' + n]) : 'sin registrar') : null;
+  const filas = ps.map(p => {
+    const m = p.od_id ? gvM(p.od_id) : null;
+    const nombre = p.verificacion ? p.verificacion : (m ? gvNombre(m) : (p.paciente || '—'));
+    const nota = p.verificacion ? 'Verificación' : p.repetida ? (p.nota === NOTA_MUESTRA_ANTERIOR ? 'Muestra anterior' : 'Repetida') : '';
+    return `<tr><td class="id">${gvIdTxt(p)}</td><td class="mono">${p.nro_muestra || ''}</td><td>${gvEsc(nombre)}${nota ? `<div class="sub">${nota}</div>` : ''}</td><td class="mono">${gvEsc(p.cv || '')}</td>${n ? '' : `<td>${p.extraccion || ''}</td><td>${amp[p.amplificacion] || ''}</td>`}<td class="chk"></td><td></td></tr>`;
+  }).join('');
+  const w = window.open('', '_blank');
+  if (!w) { toast('El navegador bloqueó la ventana de impresión: permite las ventanas emergentes', 'err'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Genotipo VIH · Corrida ${c.letra}-${c.anio} · ${titulo}</title>
+  <style>body{font-family:Arial,sans-serif;font-size:11.5px;color:#111;margin:18px}h1{font-size:16px;margin:0 0 2px}.meta{color:#444;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:5px 6px;text-align:left;vertical-align:top}th{background:#eee;font-size:10.5px}
+  .id{font-weight:bold;width:38px}.mono{font-family:Consolas,monospace}.sub{font-size:9.5px;color:#555}.chk{width:46px}.firma{margin-top:28px;display:flex;gap:60px}
+  .firma div{border-top:1px solid #333;padding-top:4px;width:220px}@media print{body{margin:8mm}button{display:none}}</style></head><body>
+  <h1>Genotipo VIH (NGS) · Corrida ${c.letra}-${c.anio} · ${titulo}</h1>
+  <div class="meta">${n ? `Fecha de extracción: ${fechaExt} · ` : ''}${ps.length} posiciones · Impreso el ${new Date().toLocaleString('es-CO', { timeZone: TZ_CO })} por ${gvEsc(currentUser || '')}</div>
+  <table><thead><tr><th>ID</th><th>Código de tubo</th><th>Paciente</th><th>CV</th>${n ? '' : '<th>Extr.</th><th>Amplificación</th>'}<th>Check</th><th>Observaciones</th></tr></thead><tbody>${filas}</tbody></table>
+  <div class="firma"><div>Realizó</div><div>Verificó</div></div>
+  <script>window.onload=()=>{window.print()}<\/script></body></html>`);
+  w.document.close();
 }
 function gvExt(p, cerrada) { return `<span class="gv-ext">${[1, 2].map(n => `<span class="${p.extraccion === n ? 'on' : ''}" ${cerrada ? '' : `onclick="gvActPos('${p.id}',{extraccion:${n}})"`}>${n}</span>`).join('')}</span>`; }
 async function gvActPos(id, campos) {
