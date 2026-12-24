@@ -85,7 +85,10 @@ async function processIngresosFile(file) {
   // el código de las BASES LÍQUIDAS de otras regionales, que SÍ se procesan aquí
   // (confirmado por Mateo, 14-dic-2026).
   // Genotipificación de VIH (1001882) tampoco se toca: sí pertenece al área.
-  const CODIGOS_EXCLUIR_OTRA_REGIONAL = new Set([
+  // Sedes cuyos VPH NO llegan a este laboratorio (ni siquiera las bases líquidas 1011771)
+const SEDES_SIN_VPH = new Set(['Ay Dx Sura Santa Bárbara']);
+const esVPH = r => /PVH|VPH|PAPILOMA/i.test(r.estudio_nombre || '') || ['1011771', '1000107', '1009395', '1002198'].includes(String(r.estudio_codigo || ''));
+const CODIGOS_EXCLUIR_OTRA_REGIONAL = new Set([
     '1000165', // VIH carga viral
     '1000107', // PAPILOMAVIRUS (PVH) POR PCR
     '1009395', // TAMIZAJE ADN-PVH POR PCR + CCU LÍQUIDA
@@ -98,7 +101,7 @@ async function processIngresosFile(file) {
     // desconocidas ('—') pasan (pueden ser nuevas de Antioquia) y quedan
     // visibles en "Sedes no reconocidas" para catalogarlas.
     const esOtraRegional = reg !== 'Antioquia' && reg !== '—';
-    if (esOtraRegional && CODIGOS_EXCLUIR_OTRA_REGIONAL.has(String(r.estudio_codigo))) {
+    if ((esOtraRegional && CODIGOS_EXCLUIR_OTRA_REGIONAL.has(String(r.estudio_codigo))) || (SEDES_SIN_VPH.has(r.sede) && esVPH(r))) {
       excluidas.push(r);
       return false;
     }

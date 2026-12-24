@@ -62,7 +62,19 @@ const gvCV = g => g.cv_valor == null || g.cv_valor === '' ? null : g.cv_valor;
 const gvCVtxt = g => { const v = gvCV(g); if (v == null) return null; return /^\d+(\.\d+)?$/.test(v) ? Number(v).toLocaleString('es-CO') : v; };
 const gvNombre = m => `${(m.nombres || '').trim()} ${(m.apellidos || '').trim()}`.trim() || m.paciente || '—';
 const gvCorrida = id => gvCorridas.find(c => c.id === id);
-const gvIdTxt = p => { const c = gvCorrida(p.corrida_id); return c ? c.letra + p.posicion : '?' + p.posicion; };
+// El ID es la letra de la corrida + la posición. Un reproceso conserva el ID de la corrida
+// donde se corrió antes (p. ej. E4 montada en la corrida F sigue siendo E4): queda en id_origen.
+const gvIdTxt = p => { if (p.id_origen) return p.id_origen; const c = gvCorrida(p.corrida_id); return c ? c.letra + p.posicion : '?' + p.posicion; };
+const GV_POS_REPROCESO = 900;   // los reprocesos van al final y no gastan número de la corrida
+// ID anterior de la muestra: su última posición que no amplificó en OTRA corrida, o la del intento anterior (nueva muestra)
+function gvIdAnterior(m, cid) {
+  const previa = od => gvPos.filter(p => p.od_id === od && !p.repetida && p.corrida_id !== cid && p.amplificacion === 'no')
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+  const g = gvG(m.od_id);
+  const p = previa(m.od_id) || (g.nueva_de_od ? previa(g.nueva_de_od) : null);
+  return p ? gvIdTxt(p) : null;
+}
+const gvReemplazoDe = p => gvPos.find(x => x.reemplaza_a === p.id);
 // Posición vigente de una muestra (la más reciente que no sea una repetición)
 function gvPosDe(od) {
   const ps = gvPos.filter(p => p.od_id === od && !p.repetida);
@@ -394,7 +406,10 @@ function gvRenderDrawer() {
   if (gvCV(g) != null) h.push({ f: g.cv_fecha, t: `CV del tubo ${gvEsc(gvCVtxt(g))} copias/mL → ${Number(g.cv_num) < GV_UMBRAL_CV ? 'no se realiza' : 'apta'}`, c: Number(g.cv_num) < GV_UMBRAL_CV ? 'bad' : 'ok' });
   gvPos.filter(x => x.od_id === m.od_id).forEach(x => { const c = gvCorrida(x.corrida_id);
     h.push({ f: x.created_at, t: `${x.nota === NOTA_MUESTRA_ANTERIOR ? 'Muestra anterior en' : x.repetida ? 'Repetida en' : 'Asignada a'} la corrida ${c ? c.letra + '-' + c.anio : ''} como ${gvIdTxt(x)} (extracción ${x.extraccion})`, c: 'ok' });
-    if (x.amplificacion === 'no') h.push({ f: c?.fecha_seq || c?.fecha_ext2 || x.created_at, t: `${gvIdTxt(x)} no amplificó`, c: 'bad' }); });
+    if (x.amplificacion === 'no') { const r = gvReemplazoDe(x), rm = r && r.od_id ? gvM(r.od_id) : null;
+      h.push({ f: c?.fecha_seq || c?.fecha_ext2 || x.created_at, t: `${gvIdTxt(x)} no amplificó${r ? ` · en su lugar entró ${gvIdTxt(r)}${rm ? ' (' + gvEsc(gvNombre(rm)) + ')' : ''}` : ''}`, c: 'bad' }); }
+    if (x.reemplaza_a) { const v = gvPos.find(y => y.id === x.reemplaza_a); if (v) h.push({ f: x.created_at, t: `Entró en reemplazo de ${gvIdTxt(v)}, que no amplificó`, c: '' }); }
+    if (x.id_origen && !x.repetida) h.push({ f: x.created_at, t: `Reproceso: conserva el ID ${x.id_origen}`, c: '' }); });
   if (g.nueva_muestra_fecha) h.push({ f: g.nueva_muestra_fecha, t: `Nueva muestra solicitada${g.nueva_muestra_por ? ' (' + gvEsc(g.nueva_muestra_por) + ')' : ''}`, c: '' });
   if (g.vinculo_od) { const n = gvM(g.vinculo_od); if (n) h.push({ f: n.fecha_ingreso, t: `Llegó la nueva muestra ${n.nro_muestra}`, c: 'now', od: n.od_id }); }
   gvCorreosDe(m.od_id).forEach(c => h.push({ f: c.fecha, t: `Correo: ${{ nsr: 'no se realiza', inop: 'inoportunidad', nm: 'solicitud de nueva muestra' }[c.tipo] || c.tipo}${c.enviado_por ? ' (' + gvEsc(c.enviado_por) + ')' : ''}`, c: '' }));
@@ -541,11 +556,11 @@ function gvRenderCorridas() {
     if (p.verificacion) return `<tr class="gv-fila-ver"><td><span class="gv-id">${gvIdTxt(p)}</span></td><td colspan="3"><input value="${gvEsc(p.verificacion)}" ${cerrada ? 'disabled' : ''} style="font-size:12px;padding:3px 7px;width:260px;color:var(--teal);font-weight:500" onchange="gvActPos('${p.id}',{verificacion:this.value})"></td><td>${gvExt(p, cerrada)}</td><td><span class="gv-sub">verificación</span></td><td><div class="gv-acc">${editable ? `<button class="btn" title="Quitar" onclick="gvQuitarPos('${p.id}')"><i class="ti ti-x"></i></button>` : ''}</div></td></tr>`;
     const m = p.od_id ? gvM(p.od_id) : null, o = m ? gvOportunidad(m) : null;
     const nombre = m ? gvNombre(m) : (p.paciente || '—');
-    return `<tr class="${p.amplificacion === 'no' ? 'gv-fila-no' : ''}"><td><span class="gv-id">${gvIdTxt(p)}</span>${p.repetida ? `<div class="gv-sub">${p.nota === NOTA_MUESTRA_ANTERIOR ? 'muestra anterior' : 'repetida'}</div>` : ''}</td><td class="mono">${p.nro_muestra || '—'}</td>
+    return `<tr class="${p.amplificacion === 'no' ? 'gv-fila-no' : ''}"><td><span class="gv-id">${gvIdTxt(p)}</span>${p.repetida ? `<div class="gv-sub">${p.nota === NOTA_MUESTRA_ANTERIOR ? 'muestra anterior' : 'repetida'}</div>` : ''}${p.id_origen && !p.repetida ? '<div class="gv-sub">reproceso</div>' : ''}${p.reemplaza_a && gvPos.find(x => x.id === p.reemplaza_a) ? `<div class="gv-sub">reemplaza a ${gvIdTxt(gvPos.find(x => x.id === p.reemplaza_a))}</div>` : ''}</td><td class="mono">${p.nro_muestra || '—'}</td>
       <td>${gvEsc(nombre)}<div class="gv-sub">${o && !o.parado ? (o.quedan >= 0 ? 'quedan ' + o.quedan + ' d háb.' : 'vencida') : (p.nota ? gvEsc(p.nota) : '')}</div></td>
       <td class="mono">${gvEsc(p.cv || '')}</td><td>${gvExt(p, cerrada)}</td>
       <td><select class="gv-amp" ${cerrada ? 'disabled' : ''} onchange="gvCambiarAmp('${p.id}',this.value)">${[['pend', 'Pendiente'], ['si', 'Amplificó'], ['no', 'No amplificó']].map(([k, l]) => `<option value="${k}" ${p.amplificacion === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
-      <td><div class="gv-acc">${p.amplificacion === 'no' && !cerrada && !p.repetida ? `<button class="btn btn-yellow" onclick="gvReemplazar('${c.id}')" title="Entra la siguiente muestra de la cola">Reemplazar</button>` : ''}
+      <td><div class="gv-acc">${p.amplificacion === 'no' && !p.repetida && gvReemplazoDe(p) ? `<span class="gv-sub" title="Trazabilidad del reemplazo">reemplazada por <b>${gvIdTxt(gvReemplazoDe(p))}</b></span>` : p.amplificacion === 'no' && !cerrada && !p.repetida ? `<button class="btn btn-yellow" onclick="gvReemplazar('${c.id}','${p.id}')" title="Entra la siguiente muestra de la cola">Reemplazar</button>` : ''}
         ${!cerrada && !p.repetida && p.od_id ? `<button class="btn" title="Repetir la extracción de esta muestra dentro de la misma corrida" onclick="gvRepetir('${p.id}')"><i class="ti ti-repeat"></i></button>` : ''}
         ${editable && p.amplificacion === 'pend' ? `<button class="btn" title="Quitar de la corrida" onclick="gvQuitarPos('${p.id}')"><i class="ti ti-x"></i></button>` : ''}
         ${m ? `<button class="btn" title="Detalle" onclick="gvAbrir('${m.od_id}')"><i class="ti ti-file-description"></i></button>` : ''}</div></td></tr>`;
@@ -577,7 +592,7 @@ function gvRenderCorridas() {
       <div class="gv-tabla-wrap"><table><thead><tr><th>ID</th><th>Código</th><th>Paciente</th><th>CV</th><th>Extracción</th><th>Amplificación</th><th></th></tr></thead>
       <tbody>${filas || '<tr><td colspan="7" class="empty-state">Agrega muestras de la cola de aptas o escanea el tubo</td></tr>'}</tbody></table></div>`}
     </div>
-    <div class="gv-nota"><b>Reglas:</b> el ID es la letra + la posición. Se puede extraer en dos partes; la secuenciación es con 24 que amplificaron. Si una <b>no amplifica</b> conserva su ID y queda <i>Sin resultado</i>; con <b>Reemplazar</b> entra la siguiente de la cola (por eso una corrida puede pasar de 24). <i class="ti ti-repeat"></i> repite la extracción de una muestra en la misma corrida. En el año nuevo la letra vuelve a la A.</div>`;
+    <div class="gv-nota"><b>Reglas:</b> el ID es la letra + la posición. Se puede extraer en dos partes; la secuenciación es con 24 que amplificaron. Si una <b>no amplifica</b> conserva su ID y queda <i>Sin resultado</i>; con <b>Reemplazar</b> entra la siguiente de la cola y queda anotado a quién reemplazó (por eso una corrida puede pasar de 24). Una muestra que se vuelve a montar en otra corrida (reproceso o nueva muestra) <b>conserva el ID donde no amplificó</b>, p. ej. E4. <i class="ti ti-repeat"></i> repite la extracción de una muestra en la misma corrida. En el año nuevo la letra vuelve a la A.</div>`;
 }
 // Hoja para imprimir: muestras de la extracción 1, de la 2 o la corrida completa (n = 0)
 function gvImprimir(cid, n) {
@@ -590,7 +605,9 @@ function gvImprimir(cid, n) {
   const filas = ps.map(p => {
     const m = p.od_id ? gvM(p.od_id) : null;
     const nombre = p.verificacion ? p.verificacion : (m ? gvNombre(m) : (p.paciente || '—'));
-    const nota = p.verificacion ? 'Verificación' : p.repetida ? (p.nota === NOTA_MUESTRA_ANTERIOR ? 'Muestra anterior' : 'Repetida') : '';
+    const rz = gvReemplazoDe(p), ra = p.reemplaza_a ? gvPos.find(x => x.id === p.reemplaza_a) : null;
+    const nota = [p.verificacion ? 'Verificación' : p.repetida ? (p.nota === NOTA_MUESTRA_ANTERIOR ? 'Muestra anterior' : 'Repetida') : '',
+      p.id_origen && !p.repetida ? 'Reproceso' : '', ra ? 'Reemplaza a ' + gvIdTxt(ra) : '', rz ? 'Reemplazada por ' + gvIdTxt(rz) : ''].filter(Boolean).join(' · ');
     return `<tr><td class="id">${gvIdTxt(p)}</td><td class="mono">${p.nro_muestra || ''}</td><td>${gvEsc(nombre)}${nota ? `<div class="sub">${nota}</div>` : ''}</td><td class="mono">${gvEsc(p.cv || '')}</td>${n ? '' : `<td>${p.extraccion || ''}</td><td>${amp[p.amplificacion] || ''}</td>`}<td class="chk"></td><td></td></tr>`;
   }).join('');
   const w = window.open('', '_blank');
@@ -613,10 +630,13 @@ async function gvActPos(id, campos) {
   if (error) { toast('Error: ' + error.message, 'err'); return; }
   Object.assign(gvPos.find(p => p.id === id), campos); gvRender();
 }
-function gvSigPos(c) { const ns = gvPosC(c).map(p => p.posicion); return (ns.length ? Math.max(...ns) : 0) + 1; }
-async function gvAgregarMuestra(c, m) {
-  const g = gvG(m.od_id);
-  const fila = { corrida_id: c.id, posicion: gvSigPos(c), od_id: m.od_id, nro_muestra: m.nro_muestra, paciente: gvNombre(m), cv: gvCV(g), extraccion: c.fecha_ext1 ? 2 : 1, amplificacion: 'pend', repetida: false, registrado_por: currentUser };
+function gvSigPos(c) { const ns = gvPosC(c).filter(p => !p.id_origen && p.posicion < GV_POS_REPROCESO).map(p => p.posicion); return (ns.length ? Math.max(...ns) : 0) + 1; }
+async function gvAgregarMuestra(c, m, reemplazaA = null) {
+  const g = gvG(m.od_id), idAnt = gvIdAnterior(m, c.id);
+  const nRep = gvPosC(c).filter(p => p.posicion >= GV_POS_REPROCESO && !p.repetida).length;
+  const fila = { corrida_id: c.id, posicion: idAnt ? GV_POS_REPROCESO + nRep + 1 : gvSigPos(c), od_id: m.od_id, nro_muestra: m.nro_muestra, paciente: gvNombre(m), cv: gvCV(g), extraccion: c.fecha_ext1 ? 2 : 1, amplificacion: 'pend', repetida: false, registrado_por: currentUser };
+  if (idAnt) fila.id_origen = idAnt;
+  if (reemplazaA) fila.reemplaza_a = reemplazaA;
   const {data, error} = await sb.from('genotipo_posiciones').insert(fila).select().single();
   if (error) { toast('Error: ' + error.message, 'err'); return null; }
   gvPos.push(data); return data;
@@ -626,7 +646,13 @@ async function gvEscanear(cid, input) {
   if (!cod) return;
   const m = gvMuestras.find(x => x.nro_muestra === cod);
   if (!m) { toast(`${cod} no tiene ingreso de Genotipo VIH en el gestor`, 'err'); return; }
-  const e = gvEstado(m);
+  const e = gvEstado(m), idAnt = gvIdAnterior(m, c.id);
+  if (e === 'sin' && idAnt && !gvPosC(c).some(p => p.od_id === m.od_id)) {
+    if (!confirm(`${gvNombre(m)} no amplificó como ${idAnt}.\n¿Montarla de nuevo en la corrida ${c.letra} como reproceso? Conserva el ID ${idAnt}.`)) return;
+    await gvGuardar(m.od_id, { estado: null });
+    const p = await gvAgregarMuestra(c, m); if (p) toast(`${gvNombre(m)} → reproceso ${gvIdTxt(p)}`, 'ok');
+    gvRender(); setTimeout(() => document.getElementById('gv-scan')?.focus(), 50); return;
+  }
   if (e !== 'apta') { toast(`${gvNombre(m)}: ${GV_ESTADOS[e][0]}${e === 'cv' ? ' — primero escribe la carga viral' : ''}`, 'err'); return; }
   const p = await gvAgregarMuestra(c, m); if (p) toast(`${gvNombre(m)} → ${gvIdTxt(p)}`, 'ok');
   gvRender(); setTimeout(() => document.getElementById('gv-scan')?.focus(), 50);
@@ -635,7 +661,7 @@ function gvVerCola(cid) {
   const cola = gvColaAptas();
   document.getElementById('gv-mt').textContent = 'Agregar a la corrida — cola de aptas (las que más se van a vencer, arriba)';
   document.getElementById('gv-mb').innerHTML = cola.length ? cola.map(m => { const o = gvOportunidad(m), g = gvG(m.od_id);
-    return `<label class="gv-cola"><input type="checkbox" value="${m.od_id}" checked><span class="mono" style="width:115px">${m.nro_muestra}</span><span style="flex:1">${gvEsc(gvNombre(m))}</span><span class="mono" style="width:80px;text-align:right">${gvEsc(gvCVtxt(g) || '')}</span><span style="width:120px;text-align:right;font-size:11px;font-weight:600;color:${o.quedan <= 1 ? 'var(--red)' : o.quedan <= 7 ? 'var(--yellow)' : 'var(--green)'}">${o.quedan >= 0 ? 'quedan ' + o.quedan + ' d háb.' : 'vencida'}</span></label>`; }).join('') : '<div class="empty-state">No hay muestras aptas en cola</div>';
+    return `<label class="gv-cola"><input type="checkbox" value="${m.od_id}" checked><span class="mono" style="width:115px">${m.nro_muestra}</span><span style="flex:1">${gvEsc(gvNombre(m))}${gvIdAnterior(m, cid) ? ` <span class="gv-id" title="Reproceso: conserva el ID">${gvIdAnterior(m, cid)}</span>` : ''}</span><span class="mono" style="width:80px;text-align:right">${gvEsc(gvCVtxt(g) || '')}</span><span style="width:120px;text-align:right;font-size:11px;font-weight:600;color:${o.quedan <= 1 ? 'var(--red)' : o.quedan <= 7 ? 'var(--yellow)' : 'var(--green)'}">${o.quedan >= 0 ? 'quedan ' + o.quedan + ' d háb.' : 'vencida'}</span></label>`; }).join('') : '<div class="empty-state">No hay muestras aptas en cola</div>';
   document.getElementById('gv-mf').innerHTML = `<span class="gv-sub" style="flex:1"></span><button class="btn" onclick="gvCerrarModal()">Cancelar</button>${cola.length ? `<button class="btn btn-primary" onclick="gvConfirmarCola('${cid}')"><i class="ti ti-plus"></i> Agregar seleccionadas</button>` : ''}`;
   document.getElementById('gv-mbg').classList.add('open');
 }
@@ -660,7 +686,7 @@ async function gvQuitarPos(id) {
 }
 async function gvRepetir(id) {
   const p = gvPos.find(x => x.id === id);
-  const {data, error} = await sb.from('genotipo_posiciones').insert({ corrida_id: p.corrida_id, posicion: p.posicion, od_id: p.od_id, nro_muestra: p.nro_muestra, paciente: p.paciente, cv: p.cv, extraccion: 2, amplificacion: 'pend', repetida: true, registrado_por: currentUser }).select().single();
+  const {data, error} = await sb.from('genotipo_posiciones').insert({ corrida_id: p.corrida_id, posicion: p.posicion, ...(p.id_origen ? { id_origen: p.id_origen } : {}), od_id: p.od_id, nro_muestra: p.nro_muestra, paciente: p.paciente, cv: p.cv, extraccion: 2, amplificacion: 'pend', repetida: true, registrado_por: currentUser }).select().single();
   if (error) { toast('Error: ' + error.message, 'err'); return; }
   gvPos.push(data); toast(`${gvIdTxt(p)} se repite en la extracción 2`, 'ok'); gvRender();
 }
@@ -683,10 +709,19 @@ async function gvCambiarAmp(id, v) {
   }
   gvRender();
 }
-async function gvReemplazar(cid) {
-  const c = gvCorrida(cid), cola = gvColaAptas();
-  if (!cola.length) { toast('No hay muestras aptas en la cola para reemplazar', 'err'); return; }
-  const p = await gvAgregarMuestra(c, cola[0]); if (p) toast(`Entró ${gvNombre(cola[0])} como ${gvIdTxt(p)}`, 'ok'); gvRender();
+// Reemplaza una posición que no amplificó (o todas las que falten) con la siguiente de la cola.
+// La nueva posición guarda reemplaza_a, así queda la trazabilidad en la corrida, la hoja impresa y la historia.
+async function gvReemplazar(cid, posId = null) {
+  const c = gvCorrida(cid);
+  const faltan = gvPosC(c).filter(p => p.amplificacion === 'no' && !p.repetida && !p.verificacion && !gvReemplazoDe(p) && (!posId || p.id === posId));
+  if (!faltan.length) { toast('No hay posiciones sin reemplazo', 'info'); return; }
+  for (const viejo of faltan) {
+    const cola = gvColaAptas().filter(m => !gvPosC(c).some(p => p.od_id === m.od_id));
+    if (!cola.length) { toast('No hay más muestras aptas en la cola para reemplazar', 'err'); break; }
+    const p = await gvAgregarMuestra(c, cola[0], viejo.id);
+    if (p) toast(`Entró ${gvNombre(cola[0])} como ${gvIdTxt(p)} en reemplazo de ${gvIdTxt(viejo)}`, 'ok');
+  }
+  gvRender();
 }
 async function gvEstadoCorrida(cid, estado, extra = {}) {
   const {error} = await sb.from('genotipo_corridas').update({ estado, ...extra }).eq('id', cid);
